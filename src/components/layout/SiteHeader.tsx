@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sections } from "@/config/navigation";
@@ -12,14 +12,39 @@ export function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
   const activeId = useActiveSection();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const menu = menuRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !menu) return;
+      const menuLinks = menu.querySelectorAll<HTMLAnchorElement>("a[href]");
+      const firstLink = menuLinks[0];
+      const lastLink = menuLinks[menuLinks.length - 1];
+      if (event.shiftKey && document.activeElement === firstLink) {
+        event.preventDefault();
+        lastLink?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastLink) {
+        event.preventDefault();
+        firstLink?.focus();
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    menu?.querySelector<HTMLAnchorElement>("a")?.focus();
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+      if (menu?.contains(document.activeElement)) {
+        document.querySelector<HTMLButtonElement>("button[aria-controls='mobile-menu']")?.focus();
+      }
+    };
   }, [menuOpen]);
 
   const links = sections.map(({ id, label }) => (
@@ -79,8 +104,14 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <nav id="mobile-menu" aria-label="Main" hidden={!menuOpen} className="section-rule lg:hidden">
-        <ul className="page-shell grid grid-cols-2 gap-x-3 py-3">{links}</ul>
+      <nav
+        id="mobile-menu"
+        ref={menuRef}
+        aria-label="Mobile"
+        hidden={!menuOpen}
+        className="mobile-menu lg:hidden"
+      >
+        <ul className="page-shell grid gap-y-1 py-5">{links}</ul>
       </nav>
     </header>
   );

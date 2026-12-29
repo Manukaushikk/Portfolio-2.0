@@ -90,6 +90,9 @@
   @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
   .site-header { border-bottom: 1px solid var(--rule); background: var(--paper); }
+  .mobile-menu { position: fixed; z-index: 50; inset: 4rem 0 0; overflow-y: auto; border-top: 1px solid var(--rule); background: var(--paper); }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu a { min-height: 3rem; font-size: 1rem; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 0.75fr); align-items: end; gap: clamp(2rem, 8vw, 9rem); min-height: min(47rem, calc(100svh - 4rem)); padding-block: clamp(4rem, 9vw, 8.5rem) clamp(3rem, 6vw, 5rem); }
   .hero-title { max-width: 10ch; margin-top: 1.4rem; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(4rem, 9.2vw, 8.5rem); font-weight: 400; letter-spacing: -0.065em; line-height: 0.9; }
   .hero-title em { color: inherit; font-style: italic; font-weight: 400; }
@@ -123,10 +126,93 @@
     .hero-photo figcaption { font-size: 0.66rem; }
     .project-feature { grid-template-columns: 1fr; gap: 1rem; }
   }
+  @media (min-width: 1024px) {
+    .mobile-menu { display: none; }
+  }
   @media (max-width: 520px) {
     .hero-grid { grid-template-columns: 1fr; }
     .hero-title { max-width: 12ch; font-size: clamp(3rem, 15vw, 3.75rem); letter-spacing: -0.04em; line-height: 0.98; }
     .hero-photo { display: none; }
     .skill-row { grid-template-columns: 1fr; gap: 0.65rem; }
+  }
+}
+
+@layer components {
+  .healthcare-case { border-top: 1px solid var(--rule); }
+  .healthcare-case-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; padding-block: 2rem 2.5rem; }
+  .healthcare-case-index { color: var(--signal); font-family: var(--font-display); font-size: clamp(3rem, 6vw, 5rem); line-height: .8; white-space: nowrap; }
+  .healthcare-case-index span { color: var(--ink-soft); font-family: var(--font-body); font-size: .75rem; }
+  .case-demo { margin: 0; border: 1px solid var(--rule); background: var(--color-paper-raised); }
+  .case-demo-topline { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding: .8rem 1rem; color: var(--ink-soft); font-size: .7rem; }
+  .case-demo-body { display: grid; grid-template-columns: minmax(9rem, .25fr) minmax(0, 1fr); min-height: 19rem; }
+  .case-demo-sidebar { display: flex; flex-direction: column; border-right: 1px solid var(--rule); padding: 1.2rem .85rem; }
+  .case-demo-brand { display: flex; align-items: center; gap: .55rem; font-size: .7rem; font-weight: 600; }
+  .case-demo-brand-mark { display: grid; width: 1.5rem; aspect-ratio: 1; place-items: center; background: var(--signal); color: var(--paper); font-family: var(--font-display); font-size: 1rem; }
+  .case-demo-nav-label { margin: 1.7rem 0 .5rem; color: var(--ink-soft); font-size: .62rem; }
+  .case-demo-nav-item { display: flex; align-items: center; gap: .55rem; min-height: 2.25rem; padding-inline: .55rem; color: var(--ink-soft); font-size: .66rem; }
+  .case-demo-nav-item svg, .case-demo-access svg { width: .85rem; height: .85rem; flex: none; stroke-width: 1.6; }
+  .case-demo-nav-item.is-selected { border-left: 2px solid var(--signal); background: var(--paper); color: var(--ink); }
+  .case-demo-access { display: flex; align-items: center; gap: .5rem; margin-top: auto; border-top: 1px solid var(--rule); padding-top: .8rem; color: var(--ink-soft); font-size: .62rem; }
+  .case-demo-content { min-width: 0; padding: 1.25rem clamp(1rem, 3vw, 2rem); }
+  .case-demo-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+  .case-demo-heading p { color: var(--ink-soft); font-size: .65rem; }
+  .case-demo-heading h4 { margin-top: .15rem; font-size: 1.1rem; font-weight: 500; }
+  .case-demo-role { border: 1px solid var(--rule); padding: .35rem .5rem; color: var(--ink-soft); font-size: .6rem; white-space: nowrap; }
+  .case-demo-modules { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1.1rem; }
+  .case-demo-modules span { border: 1px solid var(--rule); padding: .32rem .5rem; font-size: .62rem; }
+  .case-demo-table { border: 1px solid var(--rule); background: var(--paper); }
+  .case-demo-row { display: grid; grid-template-columns: .85fr 1fr .8fr; align-items: center; gap: .6rem; min-height: 2.55rem; padding-inline: .7rem; font-size: .65rem; }
+  .case-demo-row + .case-demo-row { border-top: 1px solid var(--rule); }
+  .case-demo-row > span:last-child { display: flex; align-items: center; gap: .4rem; }
+  .case-demo-row i { width: .38rem; height: .38rem; flex: none; border-radius: 50%; background: var(--signal); }
+  .case-demo-table-head { min-height: 2rem; color: var(--ink-soft); font-size: .58rem; }
+  .case-demo-note { margin-top: .55rem; color: var(--ink-soft); font-size: .6rem; }
+  .case-demo figcaption, .case-demo > figcaption { border-top: 1px solid var(--rule); padding: .65rem 1rem; color: var(--ink-soft); font-size: .66rem; }
+  .case-architecture { display: grid; grid-template-columns: minmax(12rem, .7fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 4vw, 3.5rem); border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 2.5rem; }
+  .case-architecture-intro { max-width: 19rem; }
+  .architecture-flow { display: grid; grid-template-columns: minmax(0, .9fr) auto minmax(0, 1.3fr) auto minmax(0, .9fr); align-items: stretch; gap: .7rem; }
+  .architecture-node { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; border: 1px solid var(--rule); padding: .85rem; }
+  .architecture-users, .architecture-services { background: var(--color-paper-raised); }
+  .architecture-frontend { border-color: var(--signal); }
+  .architecture-node-label { color: var(--signal); font-size: .61rem; }
+  .architecture-node strong { margin-top: .55rem; font-size: .77rem; font-weight: 500; line-height: 1.35; }
+  .architecture-role-list { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .5rem; margin-top: .65rem; color: var(--ink-soft); font-size: .62rem; }
+  .architecture-module-list, .architecture-node-detail { margin-top: .55rem; color: var(--ink-soft); font-size: .62rem; line-height: 1.6; }
+  .architecture-arrow { width: 1rem; align-self: center; color: var(--signal); stroke-width: 1.4; }
+  .architecture-support { display: grid; grid-column: 2; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid var(--rule); margin-top: -1.5rem; padding-top: .8rem; color: var(--ink-soft); font-size: .65rem; line-height: 1.55; }
+  .architecture-support strong { display: block; margin-bottom: .15rem; color: var(--ink); font-weight: 500; }
+  .case-contributions { display: grid; grid-template-columns: minmax(12rem, .7fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 4vw, 3.5rem); border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 2.5rem; }
+  .case-contributions > div { max-width: 19rem; }
+  .case-contributions ul { margin: 0; padding: 0; list-style: none; }
+  .case-contributions li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: .65rem; border-top: 1px solid var(--rule); padding-block: .8rem; }
+  .case-contributions li > span { color: var(--signal); font-size: .65rem; }
+  .case-contributions li p { max-width: 42rem; font-size: .82rem; line-height: 1.6; }
+  .case-tech { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1.5rem; }
+  .case-tech > div { min-width: 0; }
+  .case-tech ul { margin-top: .7rem; }
+  .case-related { border-left: 1px solid var(--rule); padding-left: 1.5rem; }
+  .case-related h4 { margin-top: .65rem; font-size: .9rem; font-weight: 500; }
+  .case-related p:not(.eyebrow) { margin-top: .45rem; color: var(--ink-soft); font-size: .76rem; line-height: 1.6; }
+
+  @media (max-width: 760px) {
+    .healthcare-case-heading { gap: 1rem; }
+    .case-architecture, .case-contributions { grid-template-columns: 1fr; gap: 1.5rem; }
+    .case-architecture-intro, .case-contributions > div { max-width: 34rem; }
+    .architecture-support { grid-column: 1; margin-top: 0; }
+  }
+  @media (max-width: 520px) {
+    .healthcare-case-heading { grid-template-columns: minmax(0, 1fr); }
+    .healthcare-case-index { display: none; }
+    .case-demo-topline { align-items: flex-start; flex-direction: column; gap: .25rem; }
+    .case-demo-body { grid-template-columns: 1fr; }
+    .case-demo-sidebar { display: none; }
+    .case-demo-heading { flex-direction: column; }
+    .case-demo-row { grid-template-columns: .9fr 1fr .8fr; gap: .25rem; padding-inline: .45rem; font-size: .58rem; }
+    .case-demo-table-head { font-size: .52rem; }
+    .architecture-flow { grid-template-columns: minmax(0, 1fr); }
+    .architecture-arrow { justify-self: center; transform: rotate(90deg); }
+    .architecture-node { min-height: unset; }
+    .architecture-support, .case-tech { grid-template-columns: 1fr; }
+    .case-related { border-top: 1px solid var(--rule); border-left: 0; padding: 1rem 0 0; }
   }
 }

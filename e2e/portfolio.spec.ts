@@ -34,6 +34,18 @@ test("supports mobile navigation and exposes the resume download", async ({ page
   await menuButton.click();
   const menu = page.locator("#mobile-menu");
   await expect(menu).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await page.keyboard.press("Shift+Tab");
+  await expect(menu.getByRole("link", { name: "Contact" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(menuButton).toBeFocused();
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+
+  await menuButton.click();
   await menu.getByRole("link", { name: "Projects" }).click();
   await expect(menu).toBeHidden();
   await expect(page).toHaveURL(/\/projects$/);
@@ -47,6 +59,9 @@ test("supports mobile navigation and exposes the resume download", async ({ page
   await expect(page).toHaveURL(/\/experience$/);
   await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
   await expect(page).not.toHaveURL(/#/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/experience$/);
+  await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
 
   const resume = page.getByRole("link", { name: "Resume" });
   await expect(resume).toHaveAttribute("href", "/pdfs/Manu_CV.pdf");
@@ -78,6 +93,28 @@ test("exposes the professional profile links and working project destinations", 
 
   await page.getByRole("heading", { name: "Keep the layers clear." }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("img", { name: "An application interface separating into four layers" })).toBeVisible();
+});
+
+test("presents the healthcare work as an illustrative, resume-grounded case study", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/projects");
+
+  for (const width of [320, 375, 390, 430, 600, 768, 1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      body: document.body.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(dimensions.body, `case study overflows at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+  }
+
+  await expect(page.getByRole("heading", { name: "US Healthcare Claims & Dispute Resolution Platform" })).toBeVisible();
+  await expect(page.getByText("Illustrative sample · fictional data")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Fictional claim review examples" }).getByText("CLM-2084")).toBeVisible();
+  await expect(page.getByText("Conceptual interface only. No production screen or patient data.")).toBeVisible();
+  await expect(page.getByText("AWS Cognito · JWT · protected routes")).toBeVisible();
+  await expect(page.getByText("FastAPI services for AI-assisted patient reports")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI-Powered Healthcare Management Platform" })).toBeVisible();
 });
 
 test("switches themes and handles an unknown route without console errors", async ({ page }) => {
