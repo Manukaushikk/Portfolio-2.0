@@ -1,56 +1,79 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
+import { Children, isValidElement, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
+import { Button as AstryxButton } from "@astryxdesign/core/Button";
+import { cn } from "@/lib/utils";
 
-import { cn } from "@/lib/utils"
+type Variant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
+type Size = "default" | "sm" | "lg" | "icon";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "size"> {
+  children?: ReactNode;
+  variant?: Variant;
+  size?: Size;
+  asChild?: boolean;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    )
-  }
-)
-Button.displayName = "Button"
+/** Extracts visible text from icon-and-label children for Astryx's required label prop. */
+function getTextLabel(node: ReactNode): string {
+  return Children.toArray(node).map((child) => {
+    if (typeof child === "string" || typeof child === "number") return String(child);
+    if (isValidElement<{ children?: ReactNode }>(child)) return getTextLabel(child.props.children);
+    return "";
+  }).join("").trim();
+}
 
-export { Button, buttonVariants }
+const variants: Record<Variant, "primary" | "secondary" | "ghost" | "destructive"> = {
+  default: "primary",
+  destructive: "destructive",
+  outline: "secondary",
+  secondary: "secondary",
+  ghost: "ghost",
+  link: "ghost",
+};
+
+export function Button({
+  children,
+  variant = "default",
+  size = "default",
+  asChild = false,
+  className,
+  disabled,
+  "aria-label": ariaLabel,
+  ...props
+}: ButtonProps) {
+  const child = asChild && children && typeof children === "object" && "props" in children
+    ? children as ReactElement<Record<string, unknown>>
+    : undefined;
+  const childProps = (child?.props ?? {}) as { children?: ReactNode; href?: string; to?: string; target?: string; rel?: string; "aria-label"?: string };
+  const content: ReactNode = childProps.children ?? children;
+  const href = typeof childProps.href === "string"
+    ? childProps.href
+    : typeof childProps.to === "string"
+      ? childProps.to
+      : undefined;
+  const label = ariaLabel ?? (getTextLabel(content) || "Action");
+  const iconOnly = size === "icon";
+
+  return (
+    <AstryxButton
+      {...props}
+      label={label}
+      aria-label={ariaLabel ?? childProps["aria-label"]}
+      variant={variants[variant]}
+      size={size === "sm" ? "sm" : size === "lg" ? "lg" : "md"}
+      isDisabled={disabled}
+      isIconOnly={iconOnly}
+      icon={iconOnly ? content : undefined}
+      href={href}
+      target={typeof childProps.target === "string" ? childProps.target : undefined}
+      rel={typeof childProps.rel === "string" ? childProps.rel : undefined}
+      className={cn(
+        "focus-ring",
+        variant === "outline" && "border border-input bg-background hover:bg-accent",
+        variant === "link" && "h-auto min-h-0 px-0 underline-offset-4 hover:underline",
+        className,
+      )}
+    >
+      {iconOnly ? undefined : content}
+    </AstryxButton>
+  );
+}

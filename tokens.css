@@ -1,0 +1,25 @@
+/* Hallmark · genre: editorial · macrostructure: Long Document · theme: Linen · enrichment: Tier A · nav: N9 · footer: Ft2 */
+:root {
+  --color-paper: oklch(95.5% 0.018 82);
+  --color-paper-raised: oklch(92% 0.018 82);
+  --color-ink: oklch(24% 0.018 155);
+  --color-ink-soft: oklch(42% 0.014 155);
+  --color-rule: oklch(78% 0.012 155);
+  --color-signal: oklch(48% 0.16 30);
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Instrument Sans", Arial, sans-serif;
+  --space-unit: 0.25rem;
+  --radius-control: 0.2rem;
+  --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-quick: 180ms;
+  --duration-reveal: 700ms;
+}
+
+.dark {
+  --color-paper: oklch(17% 0.015 155);
+  --color-paper-raised: oklch(21% 0.016 155);
+  --color-ink: oklch(94% 0.012 82);
+  --color-ink-soft: oklch(73% 0.012 82);
+  --color-rule: oklch(34% 0.012 155);
+  --color-signal: oklch(67% 0.14 30);
+}

@@ -1,119 +1,46 @@
-# 🖥️ **Manu Kaushik's Web Project** 🌐
+# Manu Kaushik portfolio
 
-Welcome to this complete web project crafted by **Manu Kaushik** (manukaushik), a passionate Software Engineer specializing in React.js, TypeScript, and modern web technologies. This project showcases my skills and the kind of digital experiences I build.
+A single-page portfolio built with React, TypeScript, Vite and Tailwind CSS.
 
----
+## Develop
 
-## 📖 About Me
-
-Hello, I'm **Manu Kaushik** from **Gurgaon, Haryana**! I am a software engineer who loves creating performant, user-friendly, and scalable web applications. My expertise spans:
-
-- **React.js** and **TypeScript** for robust and scalable front-end development
-- **AWS** services for cloud-based solutions
-- Modern styling frameworks like **Tailwind CSS** and **shadcn-ui** for beautiful UIs
-
-This project demonstrates my ability to build clean and maintainable web apps, and I’m excited to share it with you! 🚀
-
----
-
-## 🧩 Project Overview
-
-This repository contains a **full-stack web application** built with the following technologies:
-
-- **React** (v18) & **TypeScript** for building modern, scalable, and type-safe front-end applications
-- **Vite** for fast build times and optimized development experience ⚡️
-- **Tailwind CSS** and **shadcn-ui** for creating a modern, responsive UI 🌈
-- Integration with tools for **deployment** and **domain management**
-
-The project is structured for easy editing, either through the Lovable platform or locally using your preferred IDE. 🔧
-
----
-
-## 🚀 Getting Started
-
-To run this project locally, follow these steps:
-
-### 1️⃣ Clone the Repository
-
-```bash
-git clone <YOUR_GIT_URL>
-```
-
-### 2️⃣ Navigate to the Project Folder
-
-```bash
-cd <YOUR_PROJECT_NAME>
-```
-
-### 3️⃣ Install Dependencies
-
-```bash
+```sh
 npm install
+npm run dev        # http://localhost:8080
+npm run lint
+npm run typecheck
+npm test           # unit and form integration tests
+npm run test:e2e   # Chromium responsive and navigation checks
+npm run build      # output in dist/
 ```
 
-### 4️⃣ Start the Development Server
+## Structure
 
-```bash
-npm run dev
+```
+src/
+  app/          routes and top-level error handling
+  pages/        route components
+  features/     one folder per page section, with its data and logic
+  components/   shared layout and UI building blocks
+  config/       profile details, navigation and EmailJS settings
+  hooks/        theme and active-section hooks
+  assets/       images
+public/pdfs/    downloadable CV
 ```
 
-Alternatively, you can edit files directly on **GitHub** or use **GitHub Codespaces** for an instant cloud-based development environment. 🌐
+## Editing content
 
----
+- Contact details and CV path: `src/config/profile.ts`
+- Experience, projects and skills: the `data.ts` file in each feature folder
 
-## 🛠️ Features
+## Contact form
 
-- ✨ **Seamless Integration with Lovable** for live code editing and automatic commits
-- ⚡ **Full TypeScript Support** for safer, more maintainable code
-- 📱 **Responsive UI** built with **Tailwind CSS** and **shadcn-ui** components
-- 🌍 Easy **deployment** and **domain connection** via the Lovable platform
+Messages are sent with EmailJS. Copy `.env.example` to `.env.local` and set the public service ID, template ID, and public key. Configure the EmailJS template to deliver to the inbox you want to receive messages, with `from_name`, `reply_to`, `subject`, and `message` template variables. Supply the same values through the deployment environment; no provider credentials are stored in source control.
 
----
+EmailJS runs in the browser, so its public key is visible by design. Restrict the service to the portfolio domain in EmailJS and configure provider-side anti-abuse limits. The form includes required-field validation and a honeypot, but a static client cannot provide server-side validation or robust IP rate limiting. Email delivery has not been confirmed until a real message succeeds with the configured EmailJS service and template.
 
-## 🌍 Deployment
+Email delivery has not been verified in this workspace. The previous EmailJS check returned `Gmail_API: Invalid grant`; reconnect the Gmail account used by the EmailJS service and submit a real message to verify delivery.
 
-To deploy this project:
+## Deployment
 
-1. Open the project on **Lovable**
-2. Click on **Share** → **Publish**
-
-To connect a custom domain, navigate to **Project > Settings > Domains** and click **Connect Domain**. 🌐
-
----
-
-## 💼 About Me (Manu Kaushik)
-
-- **Role:** Software Engineer at **Chetu** (Since Jan 2024)
-- **Location:** Noida, Uttar Pradesh
-- **Skills:** ReactJS, TypeScript, AWS Lambda, AWS Amplify, DynamoDB, Tailwind CSS, Git, and more 💡
-- **Projects:** Gambling App, Medical Report Management App, Chat-based Support System, VeggieBites Recipe Finder, Weather App 🌟
-
-### 📧 Contact Me:
-
-- **Email:** manurwr15@gmail.com 📬
-- **Phone:** (+91) 9467186187 📱
-- **LinkedIn:** [linkedin.com/in/ManuKaushik](https://linkedin.com/in/ManuKaushik)
-
----
-
-## 🏷️ Topics
-
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- shadcn-ui
-- AWS
-- Web Development
-- Frontend
-- UI Design
-
----
-
-© 2025 **Manu Kaushik**. Crafted with passion and attention to detail. ❤️
-
-Feel free to explore this repository, experiment with the code, and reach out if you want to collaborate! ✨
-
----
-
-Let me know if you'd like any changes or further customization! 😊
+The app uses client-side routing, so the host must serve `index.html` for unknown paths.
