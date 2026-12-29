@@ -39,7 +39,7 @@ export const personalProjects: readonly PersonalProject[] = [
   },
   {
     name: "Weather App",
-    summary: "Responsive weather app with live conditions, a 5-day forecast, location search, and light and dark themes.",
+    summary: "Responsive weather app with city search, mock current conditions, a 5-day forecast, and light and dark themes.",
     technologies: ["React", "TypeScript", "Tailwind CSS", "Vite"],
     image: weatherApp,
     imageAlt: "Weather app showing city search and current conditions for New York",

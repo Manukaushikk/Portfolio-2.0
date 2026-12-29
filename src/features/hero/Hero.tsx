@@ -10,7 +10,7 @@ export function Hero() {
           <p className="eyebrow"><span className="hero-index">01 / </span>Frontend developer · Noida, India</p>
           <h1 id="hero-title" className="hero-title">Building <em>clarity</em><br className="sm:hidden" /> into complex interfaces.</h1>
           <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            I’m {profile.name}, a frontend developer with 3+ years of experience building scalable web applications, with a focus on healthcare.
+            I’m {profile.name}, a frontend developer with nearly 3 years of experience building scalable web applications, with a focus on healthcare.
           </p>
           <div className="hero-actions mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 text-sm font-medium">
             <a href="/projects" className="focus-ring editorial-link">Explore selected work <ArrowDownRight aria-hidden className="size-4" /></a>

@@ -8,7 +8,7 @@ export function About() {
           I make complex workflows feel <em className="text-primary">clear, capable,</em> and considered.
         </p>
         <div className="space-y-5 text-sm leading-7 text-muted-foreground">
-          <p>With 3+ years in frontend development, I’ve worked across healthcare products where interfaces need to make dense information and multi-step work easier to navigate.</p>
+          <p>With nearly 3 years in frontend development, I’ve worked across healthcare products where interfaces need to make dense information and multi-step work easier to navigate.</p>
           <p>I bring React and TypeScript craft, a systems view of reusable UI, and care for the details that make a product dependable day to day.</p>
         </div>
       </div>

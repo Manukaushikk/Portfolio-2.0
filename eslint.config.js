@@ -7,7 +7,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist", ".claude"]),
+  globalIgnores(["dist", ".agents", ".claude"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, tseslint.configs.recommended, react.configs.flat.recommended, react.configs.flat["jsx-runtime"]],
@@ -20,6 +20,4 @@ export default defineConfig([
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
-  // shadcn/ui components export their variant helpers next to the component.
-  { files: ["src/components/ui/**"], rules: { "react-refresh/only-export-components": "off" } },
 ]);
