@@ -2,23 +2,47 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ThemePreferenceContext, type ThemeMode } from "@/app/themeContext";
 const STORAGE_KEY = "theme";
 
-const readTheme = (): ThemeMode =>
-  document.documentElement.classList.contains("dark") ? "dark" : "light";
+function getStoredTheme(): ThemeMode | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+const readTheme = (): ThemeMode => getStoredTheme()
+  ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeMode>(readTheme);
+  const [hasPreference, setHasPreference] = useState(() => getStoredTheme() !== null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const followSystem = (event: MediaQueryListEvent) => {
+      if (!hasPreference) setTheme(event.matches ? "dark" : "light");
+    };
+    media.addEventListener("change", followSystem);
+    return () => media.removeEventListener("change", followSystem);
+  }, [hasPreference]);
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.dataset.theme = theme;
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // The preference remains active for this visit when storage is unavailable.
+    if (hasPreference) {
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+      } catch {
+        // The choice remains active for this visit when storage is unavailable.
+      }
     }
-  }, [theme]);
+  }, [hasPreference, theme]);
 
-  const toggleTheme = () => setTheme((current) => (current === "dark" ? "light" : "dark"));
+  const toggleTheme = () => {
+    setHasPreference(true);
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
+  };
   return <ThemePreferenceContext.Provider value={{ theme, toggleTheme }}>{children}</ThemePreferenceContext.Provider>;
 }

@@ -1,25 +1,34 @@
-/* Hallmark · genre: editorial · macrostructure: Long Document · theme: Linen · enrichment: Tier A · nav: N9 · footer: Ft2 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · editorial slate-paper portfolio */
 :root {
-  --color-paper: oklch(95.5% 0.018 82);
-  --color-paper-raised: oklch(92% 0.018 82);
-  --color-ink: oklch(24% 0.018 155);
-  --color-ink-soft: oklch(42% 0.014 155);
-  --color-rule: oklch(78% 0.012 155);
-  --color-signal: oklch(48% 0.16 30);
+  --color-paper: #f8fafc;
+  --color-paper-raised: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-ink-soft: #475569;
+  --color-rule: #cbd5e1;
+  --color-signal: #9a3412;
+  --color-surface-inset: #e2e8f0;
+  --shadow-card: 0 8px 24px rgb(15 23 42 / 7%), 0 1px 2px rgb(15 23 42 / 8%);
+  --shadow-raised: 0 14px 32px rgb(15 23 42 / 10%), 0 2px 5px rgb(15 23 42 / 8%);
+  --shadow-inset: inset 0 1px 3px rgb(15 23 42 / 12%);
   --font-display: "Instrument Serif", Georgia, serif;
   --font-body: "Instrument Sans", Arial, sans-serif;
   --space-unit: 0.25rem;
-  --radius-control: 0.2rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
   --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration-quick: 180ms;
   --duration-reveal: 700ms;
 }
 
 .dark {
-  --color-paper: oklch(17% 0.015 155);
-  --color-paper-raised: oklch(21% 0.016 155);
-  --color-ink: oklch(94% 0.012 82);
-  --color-ink-soft: oklch(73% 0.012 82);
-  --color-rule: oklch(34% 0.012 155);
-  --color-signal: oklch(67% 0.14 30);
+  --color-paper: #0b0f19;
+  --color-paper-raised: #0f1420;
+  --color-ink: #e2e8f0;
+  --color-ink-soft: #94a3b8;
+  --color-rule: #334155;
+  --color-signal: #fb923c;
+  --color-surface-inset: #070a10;
+  --shadow-card: 0 8px 24px rgb(0 0 0 / 16%), 0 1px 2px rgb(0 0 0 / 20%);
+  --shadow-raised: 0 14px 32px rgb(0 0 0 / 24%), 0 2px 5px rgb(0 0 0 / 18%);
+  --shadow-inset: inset 0 1px 3px rgb(0 0 0 / 25%);
 }

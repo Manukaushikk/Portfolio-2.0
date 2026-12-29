@@ -16,6 +16,7 @@
 
     /* Linting */
     "strict": true,
+    "types": ["vite/client", "react", "react-dom"],
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitAny": true,
@@ -26,5 +27,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/* 2.*", "src/**/* 3.*"]
 }

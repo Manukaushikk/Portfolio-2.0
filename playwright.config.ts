@@ -10,5 +10,10 @@ export default defineConfig({
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
+    env: {
+      VITE_EMAILJS_SERVICE_ID: "service_playwright",
+      VITE_EMAILJS_TEMPLATE_ID: "template_playwright",
+      VITE_EMAILJS_PUBLIC_KEY: "public_playwright",
+    },
   },
 });

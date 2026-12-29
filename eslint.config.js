@@ -7,7 +7,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist", ".agents", ".claude"]),
+  globalIgnores(["dist", ".agents", ".claude", "**/* [0-9].*"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, tseslint.configs.recommended, react.configs.flat.recommended, react.configs.flat["jsx-runtime"]],
