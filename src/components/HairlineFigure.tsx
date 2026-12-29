@@ -13,7 +13,13 @@ export function HairlineFigure({ figure, label, className }: HairlineFigureProps
 
   useEffect(() => {
     if (!ref.current) return;
-    const instance = figure(ref.current, { label });
+    // The figure is decoration: if the browser cannot draw it, leave the space empty.
+    let instance: Figure | undefined;
+    try {
+      instance = figure(ref.current, { label });
+    } catch {
+      return;
+    }
     return () => instance.destroy();
   }, [figure, label]);
 

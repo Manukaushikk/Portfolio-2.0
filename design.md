@@ -16,6 +16,8 @@
 - Dark paper: `#0B0F19`; raised paper: `#0F1420`
 - Dark ink: `#E2E8F0`; secondary ink: `#94A3B8`; rule: `#334155`
 - Dark accent: `#FB923C`; foreground on accent: `#0B0F19`
+- Hover and active states use quiet neutral tints; focus uses the accent
+- Success, warning, and error use semantic tokens from `tokens.css`
 - Surface depth uses neutral borders and short, low-opacity shadows. No colored glows or hue gradients.
 
 ## Typography and layout
@@ -38,3 +40,19 @@
 - Every role, technology, project, and metric comes from the supplied resume or the existing portfolio
 - Illustrative healthcare data is always labelled fictional
 - Contact feedback distinguishes a copied address from a successfully delivered message
+
+## Controls
+
+- One button: `src/components/ui/button.tsx` (Astryx underneath). Primary is the single main action in a view, secondary is outlined, tertiary is text only, `iconOnly` for square controls
+- Heights: 36px small, 44px default, 48px large; small grows to 44px on touch screens. Radius 8px, no pills
+- All control states live in `src/styles/controls.css`; values come from `tokens.css`
+- Fields: visible label, 3:1 border, 16px text, ring on focus, inline error below the field
+- Cascade: `index.html` declares `reset, tw-base, astryx-base, astryx-theme`. Keep Tailwind's reset in `tw-base`, or it strips Astryx components
+
+## Navigation
+
+- `src/components/layout/Sidebar.tsx` holds the whole navigation; edit the `NAV_ITEMS` array at its top
+- Sidebar and mobile navigation use the same paper surfaces, ink roles, rules, and rust accent as the page
+- Active and hover states use shared neutral tints; icons inherit their text role
+- Rail by default, expands over the page; bottom bar below 768px
+- Uppercase group labels are used only inside the sidebar

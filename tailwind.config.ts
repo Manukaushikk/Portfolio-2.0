@@ -28,6 +28,8 @@ export default {
         secondary: pair("secondary"),
         accent: pair("accent"),
         destructive: pair("destructive"),
+        success: token("success"),
+        warning: token("warning"),
         muted: { foreground: token("muted-foreground") },
       },
       borderRadius: {

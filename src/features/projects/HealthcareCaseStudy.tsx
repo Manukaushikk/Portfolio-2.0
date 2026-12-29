@@ -20,9 +20,7 @@ export function HealthcareCaseStudy({ project, relatedProject }: { project: Proj
           <h3 className="display-type mt-3 max-w-3xl text-4xl leading-[1.02] sm:text-5xl">{project.name}</h3>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">{project.summary}</p>
           <TagList label="Core healthcare project technologies" items={project.technologies} />
-          <Button type="button" size="lg" className="mt-7" aria-haspopup="dialog" onClick={() => dialogRef.current?.showModal()}>
-            Read the case study <ArrowRight aria-hidden className="size-4" />
-          </Button>
+          <Button size="lg" label="Read the case study" trailingIcon={<ArrowRight aria-hidden />} className="mt-7" aria-haspopup="dialog" onClick={() => dialogRef.current?.showModal()} />
         </div>
         <figure className="healthcare-case-art">
           <ArchitectureIsometric />
@@ -40,7 +38,7 @@ export function HealthcareCaseStudy({ project, relatedProject }: { project: Proj
       >
         <div className="case-dialog-heading">
           <div><p className="eyebrow text-primary">Case study · Illustrative only</p><h2 id="case-dialog-title" className="display-type mt-2 text-3xl sm:text-4xl">{project.name}</h2></div>
-          <Button type="button" variant="ghost" size="icon" aria-label="Close case study" onClick={() => dialogRef.current?.close()}><X aria-hidden /></Button>
+          <Button variant="tertiary" iconOnly label="Close case study" tooltip="Close" icon={<X aria-hidden />} onClick={() => dialogRef.current?.close()} />
         </div>
 
         <div className="case-dialog-body">

@@ -5,7 +5,7 @@ import { profile } from "@/config/profile";
 
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="page-shell scroll-mt-16">
+    <section id="top" aria-labelledby="hero-title" className="page-shell scroll-mt-4">
       <div className="hero-grid">
         <div className="reveal">
           <div className="hero-meta-row">
@@ -16,12 +16,10 @@ export function Hero() {
           <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             I’m {profile.name}, a frontend developer with nearly 3 years of experience building scalable web applications, with a focus on healthcare.
           </p>
-          <div className="hero-actions mt-8 flex flex-wrap items-center gap-3 text-sm font-medium">
-            <Button asChild size="lg">
-              <a href="/contact">Talk about a role <ArrowUpRight aria-hidden className="size-4" /></a>
-            </Button>
-            <a href="/projects" className="focus-ring editorial-link ml-2">Explore selected work <ArrowDownRight aria-hidden className="size-4" /></a>
-            <a href={profile.cv.href} download={profile.cv.fileName} className="focus-ring editorial-link text-muted-foreground"><Download aria-hidden className="size-4" /> Resume</a>
+          <div className="hero-actions">
+            <Button size="lg" label="Talk about a role" trailingIcon={<ArrowUpRight aria-hidden />} href="/contact" className="hero-action-primary" />
+            <Button size="lg" variant="secondary" label="Resume" icon={<Download aria-hidden />} href={profile.cv.href} download={profile.cv.fileName} />
+            <Button size="lg" variant="tertiary" label="Explore selected work" trailingIcon={<ArrowDownRight aria-hidden />} href="/projects" />
           </div>
         </div>
 

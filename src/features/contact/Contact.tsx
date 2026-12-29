@@ -1,6 +1,7 @@
 import { Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Section } from "@/components/Section";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
+import { Button } from "@/components/ui/button";
 import { HandshakeIllustration } from "@/components/PortfolioIllustrations";
 import { profile } from "@/config/profile";
 import { ContactForm } from "./ContactForm";
@@ -23,7 +24,10 @@ export function Contact() {
             <div className="contact-email-actions">
               <p className="eyebrow text-muted-foreground">Direct email</p>
               <a href={`mailto:${profile.email}`} className="contact-email-link focus-ring">{profile.email}</a>
-              <CopyEmailButton email={profile.email} />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" label="Start an email" icon={<Mail aria-hidden />} href={`mailto:${profile.email}`} />
+                <CopyEmailButton email={profile.email} />
+              </div>
             </div>
           </div>
           <dl className="divide-y border-y">
@@ -36,7 +40,7 @@ export function Contact() {
                     {href ? (
                       <a
                         href={href}
-                        className="focus-ring rounded-sm hover:text-primary hover:underline"
+                        className="detail-link"
                         {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
                       >
                         {value}
@@ -49,7 +53,6 @@ export function Contact() {
               </div>
             ))}
           </dl>
-          <a className="project-action project-action-secondary focus-ring" href={`mailto:${profile.email}`}><Mail aria-hidden /> Start an email</a>
         </div>
 
         <ContactForm />

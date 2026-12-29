@@ -1,0 +1,119 @@
+/* Hallmark · component scope · redesign: polish · system: design.md · buttons, fields, links */
+/* The single source for control appearance and state. Unlayered, so it wins over Astryx's layers. */
+
+:where(a, button, summary, [tabindex]):focus-visible,
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Buttons: <Button> in components/ui renders these. */
+.astryx-button {
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  touch-action: manipulation;
+  transition: background-color var(--duration-control) ease, border-color var(--duration-control) ease, color var(--duration-control) ease, transform var(--duration-control) ease;
+}
+.astryx-button svg { width: 1rem; height: 1rem; flex: none; stroke-width: 1.75; }
+.astryx-button[data-size="sm"] { padding-inline: 0.75rem; font-size: 0.8125rem; }
+.astryx-button[data-size="md"] { padding-inline: 1rem; font-size: 0.875rem; }
+.astryx-button[data-size="lg"] { padding-inline: 1.25rem; font-size: 0.9375rem; }
+.astryx-button.is-icon-only { width: var(--control-height-md); min-width: var(--control-height-md); padding: 0; }
+.astryx-button.is-icon-only svg { width: 1.125rem; height: 1.125rem; }
+.astryx-button[data-variant="primary"] { border: 1px solid transparent; background-color: var(--color-signal); color: hsl(var(--primary-foreground)); }
+.astryx-button[data-variant="secondary"] { border: 1px solid var(--color-rule); background-color: var(--color-field); color: var(--color-ink); }
+.astryx-button[data-variant="ghost"] { border: 1px solid transparent; color: var(--color-ink); }
+@media (hover: hover) {
+  .astryx-button[data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"]) { background-color: color-mix(in srgb, var(--color-signal) 86%, var(--color-ink)); }
+  .astryx-button[data-variant="secondary"]:hover:not(:disabled, [aria-disabled="true"]) { border-color: var(--color-field-border); background-color: var(--color-paper-raised); }
+  .astryx-button[data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"]) { background-color: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+}
+.astryx-button:active:not(:disabled, [aria-disabled="true"]) { transform: translateY(1px); }
+.astryx-button:disabled, .astryx-button[aria-disabled="true"]:not([aria-busy="true"]) { cursor: not-allowed; opacity: 0.55; }
+.astryx-button[aria-busy="true"] { cursor: progress; }
+
+/* Fields: Astryx TextInput and TextArea. */
+.astryx-field label { color: var(--color-ink); font-size: 0.8125rem; font-weight: 500; }
+.astryx-text-input, .astryx-text-area {
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background-color: var(--color-field);
+  box-shadow: none;
+  transition: border-color var(--duration-control) ease, background-color var(--duration-control) ease;
+}
+.astryx-text-input { height: var(--control-height-lg); padding-inline: 0.875rem; }
+.astryx-text-area { padding: 0.375rem; }
+.astryx-text-area-counter { margin-inline-end: 0.875rem; }
+.astryx-text-input :is(input), .astryx-text-area :is(textarea) { font-size: 1rem; }
+.astryx-text-area :is(textarea) { min-height: 7.5rem; resize: vertical; }
+.astryx-text-input :is(input)::placeholder, .astryx-text-area :is(textarea)::placeholder { color: var(--color-ink-soft); opacity: 0.85; }
+@media (hover: hover) {
+  .astryx-text-input:hover, .astryx-text-area:hover { border-color: var(--color-ink-soft); box-shadow: none; }
+}
+.astryx-text-input:focus-within, .astryx-text-area:focus-within { border-color: var(--color-focus); box-shadow: none; outline: 2px solid var(--color-focus); outline-offset: -1px; }
+.astryx-text-input[data-status="error"], .astryx-text-area[data-status="error"] { border-color: var(--color-danger); }
+.astryx-text-input[data-status="error"]:focus-within, .astryx-text-area[data-status="error"]:focus-within { outline-color: var(--color-error); }
+.astryx-text-input[data-readonly="readonly"], .astryx-text-area[data-readonly="readonly"] { background-color: var(--color-paper-raised); cursor: progress; }
+
+/* Segmented project filter (toggle buttons with aria-pressed). */
+.project-filters { display: flex; gap: 0.25rem; border: 1px solid var(--color-rule); border-radius: calc(var(--radius-control) + 0.25rem); padding: 0.25rem; background: var(--color-paper-raised); }
+.project-filter { min-height: var(--control-height-sm); border: 1px solid transparent; border-radius: var(--radius-control); padding-inline: 0.875rem; color: var(--color-ink-soft); font-size: 0.8125rem; font-weight: 500; transition: color var(--duration-control) ease, background-color var(--duration-control) ease, border-color var(--duration-control) ease; }
+.project-filter:hover { color: var(--color-ink); }
+.project-filter:active { transform: translateY(1px); }
+.project-filter[aria-pressed="true"] { border-color: var(--color-rule); background: var(--color-field); color: var(--color-ink); box-shadow: var(--shadow-card); }
+
+/* Text links that act as controls. */
+.editorial-link { min-height: var(--control-height-sm); }
+.detail-link { display: inline-flex; min-height: var(--control-height-sm); align-items: center; border-radius: 0.25rem; text-decoration: underline; text-decoration-color: var(--color-rule); transition: color var(--duration-control) ease, text-decoration-color var(--duration-control) ease; }
+.detail-link:hover { color: var(--color-signal); text-decoration-color: currentColor; }
+
+/* Career disclosure. */
+.career-entry summary { border-radius: var(--radius-card); transition: background-color var(--duration-control) ease; }
+.career-entry summary:hover { background: var(--color-paper-raised); }
+.career-entry-toggle { grid-column: 2; grid-row: 1; justify-self: end; width: 1.125rem; height: 1.125rem; color: var(--color-ink-soft); transition: transform var(--duration-control) ease; }
+.career-entry[open] .career-entry-toggle { transform: rotate(180deg); }
+
+/* Contact form layout. */
+.contact-form-panel { container-type: inline-size; min-width: 0; align-self: start; border: 1px solid var(--color-rule); border-radius: var(--radius-card); padding: clamp(1rem, 3vw, 1.75rem); background: var(--color-paper); box-shadow: var(--shadow-card); }
+.contact-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.contact-form > * { min-width: 0; }
+@container (min-width: 27rem) {
+  .contact-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-form > .contact-form-wide { grid-column: 1 / -1; }
+}
+.contact-submit { justify-self: start; }
+.contact-failure { display: grid; justify-items: start; gap: 0.75rem; border: 1px solid var(--color-error); border-radius: var(--radius-control); padding: 0.875rem 1rem; background: color-mix(in srgb, var(--color-error) 7%, var(--color-paper)); color: var(--color-ink); font-size: 0.875rem; line-height: 1.5; }
+.contact-failure a.detail-link { min-height: 0; display: inline; overflow-wrap: anywhere; }
+.contact-success { display: grid; justify-items: start; gap: 1rem; border: 1px solid color-mix(in srgb, var(--color-success) 40%, var(--color-rule)); border-radius: var(--radius-control); padding: 1rem; background: color-mix(in srgb, var(--color-success) 7%, var(--color-paper)); color: var(--color-ink); }
+.contact-success .hairline-figure { margin-inline: 0; width: min(100%, 16rem); }
+
+@media (max-width: 520px) {
+  .project-filters { width: 100%; }
+  .project-filter { flex: 1; min-height: var(--control-height-md); padding-inline: 0.5rem; }
+  .contact-submit { justify-self: stretch; }
+}
+@media (pointer: coarse) {
+  .astryx-button[data-size="sm"] { min-height: var(--control-height-md); }
+  .project-filter, .detail-link, .editorial-link { min-height: var(--control-height-md); }
+}
+
+/* Hero actions. */
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+@media (max-width: 520px) {
+  .hero-actions > .hero-action-primary { width: 100%; }
+  .hero-actions > * { flex: 1 1 auto; }
+}
+
+/* The contact column needs about 56rem before two columns stay comfortable. */
+@media (max-width: 1180px) {
+  .contact-hub { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .contact-handshake { height: 4.5rem; }
+  .contact-handshake svg { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-button, .astryx-text-input, .astryx-text-area, .project-filter, .detail-link, .career-entry summary, .career-entry-toggle { transition: none; }
+}

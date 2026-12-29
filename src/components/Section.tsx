@@ -12,7 +12,7 @@ interface SectionProps {
 export function Section({ id, title, description, children }: SectionProps) {
   const sectionNumber = String(["about", "experience", "projects", "skills", "approach", "education", "contact"].indexOf(id) + 1).padStart(2, "0");
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="section-rule scroll-mt-16">
+    <section id={id} aria-labelledby={`${id}-title`} className="section-rule scroll-mt-4">
       <div className="page-shell section-layout">
         <header className="section-kicker">
           <p className="eyebrow text-primary">{sectionNumber} / 07</p>

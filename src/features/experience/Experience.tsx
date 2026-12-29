@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { Section } from "@/components/Section";
 import { roles } from "./data";
 
@@ -10,6 +11,7 @@ export function Experience() {
             <span className="career-timeline-marker" aria-hidden="true" />
             <details className="career-entry" open={index === 0}>
               <summary>
+                <ChevronDown aria-hidden className="career-entry-toggle" />
                 <span className="career-entry-label">{index === 0 ? "Current role" : "Earlier role"}</span>
                 <span className="career-entry-title">{role.position}</span>
                 <span className="career-entry-meta">{role.company} <span aria-hidden="true">·</span> {role.duration}</span>

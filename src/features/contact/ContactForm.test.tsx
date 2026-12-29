@@ -42,6 +42,21 @@ describe("ContactForm", () => {
     expect(await screen.findByText(/Message sent/)).toBeTruthy();
   });
 
+  it("sends once when submitted repeatedly, and never claims success early", () => {
+    sendMock.mockReturnValue(new Promise(() => {}));
+    render(<ContactForm />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Full name/ }), { target: { value: "Manu" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Email/ }), { target: { value: "hello@example.com" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Subject/ }), { target: { value: "Frontend role" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Message/ }), { target: { value: "I would like to connect." } });
+    const form = screen.getByRole("form", { name: "Send a message" });
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Message sent/)).toBeNull();
+  });
+
   it("shows a recoverable message when delivery fails", async () => {
     sendMock.mockRejectedValue(new Error("provider unavailable"));
     render(<ContactForm />);

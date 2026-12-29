@@ -22,6 +22,12 @@ describe("validateContact", () => {
     });
   });
 
+  it("enforces the length limits", () => {
+    expect(validateContact({ ...validValues, message: "Too short" }).message).toBe("Write at least 10 characters");
+    expect(validateContact({ ...validValues, message: "a".repeat(2001) }).message).toBe("Keep the message under 2000 characters");
+    expect(validateContact({ ...validValues, name: "a".repeat(81) }).name).toBe("Keep your name under 80 characters");
+  });
+
   it("ignores surrounding whitespace when validating", () => {
     expect(validateContact({ ...validValues, email: " hello@example.com " })).toEqual({});
   });

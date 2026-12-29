@@ -5,6 +5,7 @@ import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "./../tokens.css";
 import "./index.css";
+import "@/styles/controls.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

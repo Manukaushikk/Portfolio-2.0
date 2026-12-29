@@ -12,6 +12,8 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Manu Kaushik — Frontend Developer" />
     <meta name="twitter:description" content="Frontend development for complex healthcare applications and real people." />
+    <!-- Cascade order. Tailwind's reset must sit below Astryx components, or it strips their surfaces. -->
+    <style>@layer reset, tw-base, astryx-base, astryx-theme;</style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

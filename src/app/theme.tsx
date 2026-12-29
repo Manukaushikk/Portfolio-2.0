@@ -44,5 +44,14 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
     setHasPreference(true);
     setTheme((current) => (current === "dark" ? "light" : "dark"));
   };
-  return <ThemePreferenceContext.Provider value={{ theme, toggleTheme }}>{children}</ThemePreferenceContext.Provider>;
+  const matchSystemTheme = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Nothing was stored.
+    }
+    setHasPreference(false);
+    setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  };
+  return <ThemePreferenceContext.Provider value={{ theme, toggleTheme, matchSystemTheme }}>{children}</ThemePreferenceContext.Provider>;
 }

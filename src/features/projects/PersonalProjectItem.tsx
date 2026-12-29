@@ -1,4 +1,5 @@
 import { ExternalLink, Github } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { TagList } from "@/components/TagList";
 import type { PersonalProject } from "./data";
 
@@ -20,13 +21,9 @@ export function PersonalProjectItem({ project }: { project: PersonalProject }) {
       <p className="leading-relaxed text-muted-foreground">{project.summary}</p>
       <TagList label={`Technologies used in ${project.name}`} items={project.technologies} />
 
-      <div className="mt-auto flex flex-wrap gap-3 pt-2">
-        <a className="project-action project-action-primary focus-ring" href={project.liveUrl} target="_blank" rel="noreferrer">
-          <ExternalLink aria-hidden /> Live demo
-        </a>
-        <a className="project-action project-action-secondary focus-ring" href={project.codeUrl} target="_blank" rel="noreferrer">
-          <Github aria-hidden /> Code
-        </a>
+      <div className="mt-auto flex flex-wrap gap-2 pt-2">
+        <Button variant="secondary" label="Live demo" icon={<ExternalLink aria-hidden />} href={project.liveUrl} target="_blank" rel="noreferrer" />
+        <Button variant="tertiary" label="Code" icon={<Github aria-hidden />} href={project.codeUrl} target="_blank" rel="noreferrer" />
       </div>
     </article>
   );

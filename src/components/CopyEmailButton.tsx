@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 type CopyState = "idle" | "copied" | "unavailable";
 
@@ -24,11 +25,16 @@ export function CopyEmailButton({ email }: { email: string }) {
   };
 
   return (
-    <div className="copy-email-control">
-      <button type="button" onClick={copyEmail} className="copy-email-button focus-ring" aria-label="Copy email address">
-        {state === "copied" ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-        <span>{state === "copied" ? "Copied" : "Copy email"}</span>
-      </button>
+    <div>
+      <Button
+        variant="secondary"
+        size="sm"
+        label="Copy email address"
+        icon={state === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
+        onClick={copyEmail}
+      >
+        {state === "copied" ? "Copied" : "Copy email"}
+      </Button>
       <span className="sr-only" role="status" aria-live="polite">
         {state === "copied" ? "Email address copied to clipboard" : state === "unavailable" ? "Clipboard unavailable. Use the email link." : ""}
       </span>

@@ -54,24 +54,16 @@ test("supports mobile navigation and exposes the resume download", async ({ page
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
 
-  const menuButton = page.getByRole("button", { name: "Open menu" });
-  await menuButton.click();
-  const menu = page.locator("#mobile-menu");
-  await expect(menu).toBeVisible();
-  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
-  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
-  await page.keyboard.press("Shift+Tab");
-  await expect(menu.getByRole("link", { name: "Contact" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
+  const bar = page.getByRole("navigation", { name: "Mobile" });
+  await expect(bar).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await bar.getByRole("button", { name: "More" }).click();
+  const sheet = page.getByRole("dialog", { name: "More" });
+  await expect(sheet.getByRole("link", { name: "Experience" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(menu).toBeHidden();
-  await expect(menuButton).toBeFocused();
-  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+  await expect(sheet).toBeHidden();
 
-  await menuButton.click();
-  await menu.getByRole("link", { name: "Projects" }).click();
-  await expect(menu).toBeHidden();
+  await bar.getByRole("link", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page).not.toHaveURL(/#/);
 
@@ -157,7 +149,7 @@ test("switches themes and handles an unknown route without console errors", asyn
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.getByRole("switch", { name: "Night mode" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
@@ -203,4 +195,50 @@ test("copies the contact email and completes a contact submission against a mock
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Message sent. Thank you, I'll get back to you soon.")).toBeVisible();
   expect(deliveryCalls).toBe(1);
+});
+
+test("expands the sidebar, folds projects and searches from the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const sidebar = page.getByRole("navigation", { name: "Main" });
+  await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(76);
+  await sidebar.getByRole("link", { name: "About" }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText("About");
+
+  await sidebar.getByRole("button", { name: "Expand sidebar" }).click();
+  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(264);
+  await expect(sidebar.getByText("@manukaushikkkkk")).toBeVisible();
+
+  const projects = sidebar.getByRole("button", { name: "Projects, 4" });
+  await projects.click();
+  await expect(sidebar.getByRole("link", { name: "UI Experiments" })).toBeVisible();
+  await expect(page).toHaveURL(/\/projects$/);
+  await projects.click();
+  await expect(sidebar.getByRole("link", { name: "UI Experiments" })).toBeHidden();
+
+  await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.keyboard.press("ControlOrMeta+k");
+  const search = sidebar.getByRole("searchbox", { name: "Search navigation" });
+  await expect(search).toBeFocused();
+  await search.fill("exper");
+  await expect(sidebar.getByRole("link", { name: "About" })).toBeHidden();
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/experience$/);
+});
+
+test("opens the messages panel from Contact and returns focus", async ({ page }) => {
+  await page.goto("/");
+  const contact = page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: /^Contact/ });
+  await expect(contact).toHaveAccessibleName("Contact, 3 unread");
+  await contact.click();
+  const panel = page.getByRole("dialog", { name: "Messages" });
+  await expect(panel.getByRole("listitem")).toHaveCount(3);
+  await expect(panel.getByRole("button", { name: "Back to navigation" })).toBeFocused();
+  await panel.getByRole("button", { name: "Back to navigation" }).click();
+  await expect(panel).toBeHidden();
+  await expect(contact).toBeFocused();
+  await expect(contact).toHaveAccessibleName("Contact");
+
+  await contact.click();
+  await panel.getByRole("link", { name: "Write a message" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
 });
