@@ -3,13 +3,14 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 /** Serves api/contact.ts during `npm run dev`; in production Vercel runs it. */
-function contactApi(mode: string): Plugin {
+export function contactApi(mode: string): Plugin {
   return {
     name: "contact-api",
     apply: "serve",
     configureServer(server) {
       const env = loadEnv(mode, server.config.root, "");
-      for (const key of ["RESEND_API_KEY", "CONTACT_FROM"]) process.env[key] ??= env[key] ?? "";
+      // Set only real values: an empty one would hide a key added later, because Vite restarts in the same process.
+      for (const key of ["RESEND_API_KEY", "CONTACT_FROM"]) if (env[key]) process.env[key] ??= env[key];
 
       server.middlewares.use("/api/contact", async (req, res, next) => {
         if (req.method !== "POST") {

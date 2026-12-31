@@ -242,3 +242,31 @@ test("opens the messages panel from Contact and returns focus", async ({ page })
   await panel.getByRole("link", { name: "Write a message" }).click();
   await expect(page).toHaveURL(/\/contact$/);
 });
+
+test("shows loading, then an error and no success when the contact API fails", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/contact", async (route) => {
+    await held;
+    await route.fulfill({ status: 503, contentType: "application/json", body: '{"error":"Email delivery is not configured"}' });
+  });
+
+  await page.goto("/contact");
+  await page.getByRole("textbox", { name: "Full name" }).fill("Jane Doe");
+  await page.getByRole("textbox", { name: "Email" }).fill("jane@example.com");
+  await page.getByRole("textbox", { name: "Subject" }).fill("Frontend role");
+  await page.getByRole("textbox", { name: "Message" }).fill("I would like to discuss a role.");
+  await page.getByRole("button", { name: "Send message" }).click();
+
+  const form = page.getByRole("form", { name: "Send a message" });
+  await expect(form).toHaveAttribute("aria-busy", "true");
+  release();
+  await expect(page.getByRole("alert")).toContainText("could not be sent");
+  await expect(page.getByText(/Message sent/)).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("I would like to discuss a role.");
+  await expect(page.getByRole("button", { name: "Open in email app" })
+    .or(page.getByRole("link", { name: "Open in email app" }))).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

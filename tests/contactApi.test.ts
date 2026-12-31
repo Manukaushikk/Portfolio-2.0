@@ -62,6 +62,11 @@ describe("POST /api/contact", () => {
     expect(provider).not.toHaveBeenCalled();
   });
 
+  it("reports a network failure as an error", async () => {
+    provider.mockRejectedValue(new TypeError("fetch failed"));
+    expect((await post(valid)).status).toBe(502);
+  });
+
   it("does not report success when the provider fails or times out", async () => {
     provider.mockResolvedValueOnce(new Response("{}", { status: 403 }));
     expect((await post(valid)).status).toBe(502);

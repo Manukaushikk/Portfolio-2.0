@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContactForm } from "./ContactForm";
+import { DeliveryUnconfirmedError } from "./DeliveryUnconfirmedError";
 import { sendContactMessage } from "./sendContactMessage";
 
 vi.mock("./sendContactMessage", () => ({ sendContactMessage: vi.fn() }));
@@ -67,5 +68,61 @@ describe("ContactForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(await screen.findByText(/could not be sent/)).toBeTruthy();
+  });
+
+  const fill = () => {
+    fireEvent.change(screen.getByRole("textbox", { name: /Full name/ }), { target: { value: "Manu" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Email/ }), { target: { value: "hello@example.com" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Subject/ }), { target: { value: "Frontend role" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Message/ }), { target: { value: "I would like to connect." } });
+  };
+  const send = () => fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+
+  it("shows a loading state and reports success only once delivery is accepted", async () => {
+    let accept = () => {};
+    sendMock.mockReturnValue(new Promise<void>((resolve) => { accept = resolve; }));
+    render(<ContactForm />);
+    fill();
+    send();
+
+    const form = screen.getByRole("form", { name: "Send a message" });
+    expect(form.getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByText(/Message sent/)).toBeNull();
+
+    accept();
+    expect(await screen.findByText(/Message sent/)).toBeTruthy();
+  });
+
+  it("keeps the typed text after a failure so it can be sent again", async () => {
+    sendMock.mockRejectedValueOnce(new Error("provider unavailable")).mockResolvedValueOnce(undefined);
+    render(<ContactForm />);
+    fill();
+    send();
+
+    expect(await screen.findByText(/could not be sent/)).toBeTruthy();
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: /Message/ }).value).toBe("I would like to connect.");
+
+    send();
+    expect(await screen.findByText(/Message sent/)).toBeTruthy();
+  });
+
+  it("says delivery is unconfirmed when the provider does not answer", async () => {
+    sendMock.mockRejectedValue(new DeliveryUnconfirmedError());
+    render(<ContactForm />);
+    fill();
+    send();
+
+    expect(await screen.findByText(/could not be confirmed/)).toBeTruthy();
+    expect(screen.queryByText(/Message sent/)).toBeNull();
+  });
+
+  it("sends nothing when the hidden trap field is filled", () => {
+    const { container } = render(<ContactForm />);
+    fill();
+    fireEvent.change(container.querySelector('[name="contact_trap"]')!, { target: { value: "bot" } });
+    send();
+
+    expect(sendMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Message sent/)).toBeNull();
   });
 });

@@ -229,7 +229,8 @@ The **Contact** item in the sidebar opens a short panel of notes first. **Write 
 │   ├── index.css               # Global and section styles
 │   └── main.tsx                # Entry point
 ├── tests/
-│   └── contactApi.test.ts      # Server function tests
+│   ├── contactApi.test.ts      # Server function tests
+│   └── contactApiDevServer.test.ts  # Local env loading test
 ├── .env.example
 ├── design.md                   # Design system notes
 ├── index.html                  # Metadata, fonts and pre-paint theme script
@@ -322,8 +323,20 @@ The form shows a loading state while sending, and a success message only after R
 1. Create a [Resend](https://resend.com/) account **using `manurwr15@gmail.com`**. Without a verified domain, Resend's test sender delivers only to the account owner's address.
 2. Create an API key.
 3. Set `RESEND_API_KEY` in `.env.local` for development and in the Vercel project for production.
-4. Restart the development server or redeploy.
+4. Redeploy for production. The development server reloads `.env.local` on its own when a key is first added; restart it after changing an existing key.
 5. Send a test message and check the inbox and spam folder.
+
+### Check whether delivery is configured
+
+This sends a real email if everything is set up:
+
+```sh
+curl -X POST https://portfolio-phi-azure-yk0noupqbd.vercel.app/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@example.com","subject":"Delivery test","message":"Checking contact form delivery."}'
+```
+
+`{"ok":true}` means Resend accepted the email. `{"error":"Email delivery is not configured"}` means the deployment has no `RESEND_API_KEY`: add it in Vercel and redeploy.
 
 To send from your own address, verify a domain in Resend and set `CONTACT_FROM`.
 
@@ -392,7 +405,7 @@ Some tests check for specific text, links and counts, so update them when the co
 npm test
 ```
 
-Vitest covers two areas. The tests in `src/features/contact/` run in jsdom and check the validation rules and the form's invalid, success, repeat-submit and failure paths. `tests/contactApi.test.ts` runs in Node and checks the server function's recipient, input validation and provider error handling, with Resend mocked.
+Vitest covers two areas. The tests in `src/features/contact/` run in jsdom and check the validation rules, the API request (success, error statuses, network failure and timeouts) and the form (empty and invalid input, loading, success, failure, unconfirmed delivery, repeat submits and the honeypot). The tests in `tests/` run in Node: they check the server function's recipient, input validation and provider errors with Resend mocked, and that the development server picks up a newly added key.
 
 ### End-to-end tests
 
@@ -403,7 +416,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright starts its own development server on port 4173 and intercepts the delivery request in the browser, so no email is sent. The tests run in Chromium and cover navigation, responsive layouts, the project filter and case study, themes, the 404 page, the résumé download, clipboard copy and the contact form.
+Playwright starts its own development server on port 4173 and intercepts the delivery request in the browser, so no email is sent. The tests run in Chromium and cover navigation, responsive layouts, the project filter and case study, themes, the 404 page, the résumé download, clipboard copy and the contact form, including its error state.
 
 ### Before opening a pull request
 
@@ -447,7 +460,7 @@ The static site works on any host that serves `index.html` for unknown paths fro
 
 | Problem | What to check |
 | --- | --- |
-| The form says the message could not be sent | The server log or Vercel function log shows the reason |
+| The form says the message could not be sent | [Check whether delivery is configured](#check-whether-delivery-is-configured), then read the server log or Vercel function log |
 | Log shows `RESEND_API_KEY is not set` | Add the variable, then restart or redeploy |
 | Log shows status `401` | The API key is wrong or revoked |
 | Log shows status `403` | Without a verified domain, the recipient must be the Resend account owner's address |
