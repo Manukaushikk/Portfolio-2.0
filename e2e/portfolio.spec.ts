@@ -184,7 +184,7 @@ test("copies the contact email and completes a contact submission against a mock
   await expect(page.getByRole("link", { name: "manurwr15@gmail.com" })).toHaveAttribute("href", "mailto:manurwr15@gmail.com");
 
   let deliveryCalls = 0;
-  await page.route("https://api.emailjs.com/api/v1.0/email/send", async (route) => {
+  await page.route("**/api/contact", async (route) => {
     deliveryCalls += 1;
     await route.fulfill({ status: 200, body: "OK" });
   });

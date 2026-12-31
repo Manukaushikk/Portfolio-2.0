@@ -1,5 +1,7 @@
 # Manu Kaushik — Portfolio
 
+[![Live demo](https://img.shields.io/badge/Live_demo-visit_site-9A3412?logo=vercel&logoColor=white)](https://portfolio-phi-azure-yk0noupqbd.vercel.app/)
+[![Production deployment](https://img.shields.io/github/deployments/Manukaushikk/Portfolio-2.0/Production?label=vercel&logo=vercel)](https://github.com/Manukaushikk/Portfolio-2.0/commits/main)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -7,10 +9,17 @@
 
 The personal portfolio of Manu Kaushik, a frontend developer with a focus on healthcare applications. It is a single-page React application that presents work experience, a healthcare case study, personal projects, skills, education and a contact form, in light and dark themes.
 
-The site has no backend of its own. Content is kept in typed TypeScript files, and the contact form sends messages from the browser through [EmailJS](https://www.emailjs.com/).
+Content is kept in typed TypeScript files. The only server code is one Vercel serverless function, which emails contact form messages through [Resend](https://resend.com/).
+
+## Live demo
+
+**[portfolio-phi-azure-yk0noupqbd.vercel.app](https://portfolio-phi-azure-yk0noupqbd.vercel.app/)**
+
+Message delivery from the live contact form requires `RESEND_API_KEY` to be set in the Vercel project. See [Contact form and email delivery](#contact-form-and-email-delivery).
 
 ## Table of contents
 
+- [Live demo](#live-demo)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
@@ -19,10 +28,12 @@ The site has no backend of its own. Content is kept in typed TypeScript files, a
 - [Usage guide](#usage-guide)
 - [Project structure](#project-structure)
 - [Architecture](#architecture)
+- [Contact form and email delivery](#contact-form-and-email-delivery)
 - [Editing content](#editing-content)
 - [Testing](#testing)
 - [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
+- [References](#references)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -47,7 +58,8 @@ The site has no backend of its own. Content is kept in typed TypeScript files, a
 
 **Contact**
 
-- Form with client-side validation, inline errors and a hidden honeypot field against simple bots
+- Form that emails `manurwr15@gmail.com` through a server-side function, so no API key reaches the browser
+- Validation in the browser and again on the server, inline errors and a hidden honeypot field against simple bots
 - Protection against double submission, a 20-second delivery timeout and separate "failed" and "unconfirmed" states
 - "Open in email app" fallback that carries over the typed subject and message
 - Copy-email button, plus email, phone and LinkedIn links
@@ -71,11 +83,12 @@ The site has no backend of its own. Content is kept in typed TypeScript files, a
 | Animation and graphics | [Framer Motion](https://motion.dev/), [Hairline](https://www.npmjs.com/package/@lucasmarkes/hairline) line figures, inline SVG |
 | Icons | [Lucide](https://lucide.dev/) |
 | Class utilities | `clsx`, `tailwind-merge` |
-| Email | `emailjs-com` |
+| Server | Vercel serverless function (`api/contact.ts`) |
+| Email | [Resend](https://resend.com/) REST API, called with `fetch` |
 | Testing | [Vitest](https://vitest.dev/), Testing Library, jsdom, [Playwright](https://playwright.dev/) |
 | Linting | ESLint 9, typescript-eslint, React and React Hooks plugins |
 | Fonts | Instrument Sans and Instrument Serif (Google Fonts) |
-| Hosting configuration | `vercel.json` for [Vercel](https://vercel.com/) |
+| Hosting | [Vercel](https://vercel.com/), configured with `vercel.json` |
 
 ## Getting started
 
@@ -114,43 +127,26 @@ The site has no backend of its own. Content is kept in typed TypeScript files, a
 
 5. Open <http://localhost:8080>.
 
-The site runs without step 3. Only message delivery from the contact form needs it.
+The site runs without step 3. Only message delivery from the contact form needs it. `npm run dev` also serves `/api/contact`, so the whole form flow works locally.
 
 ## Environment variables
 
-| Variable | Required for | Description | Example |
+| Variable | Required | Description | Example |
 | --- | --- | --- | --- |
-| `VITE_EMAILJS_SERVICE_ID` | Contact form | ID of the EmailJS email service | `service_abc123` |
-| `VITE_EMAILJS_TEMPLATE_ID` | Contact form | ID of the EmailJS email template | `template_abc123` |
-| `VITE_EMAILJS_PUBLIC_KEY` | Contact form | EmailJS account public key | `your_public_key` |
+| `RESEND_API_KEY` | For email delivery | Secret Resend API key, read only by the server function | `re_your_api_key` |
+| `CONTACT_FROM` | No | Sender address on a domain verified in Resend | `Portfolio <contact@your-domain.com>` |
 
 ```sh
 # .env.local
-VITE_EMAILJS_SERVICE_ID=service_abc123
-VITE_EMAILJS_TEMPLATE_ID=template_abc123
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
+RESEND_API_KEY=re_your_api_key
 ```
 
 `.env` and `.env.*` files are ignored by Git, except `.env.example`.
 
 > [!IMPORTANT]
-> Vite copies every `VITE_` variable into the browser bundle, so these values are visible to visitors. Use only the EmailJS **public** key, never a private key.
+> Never rename `RESEND_API_KEY` with a `VITE_` prefix. Vite copies every `VITE_` variable into the browser bundle.
 
-### Setting up EmailJS
-
-1. Create an EmailJS account and connect an email service.
-2. Create a template that delivers to the inbox where you want to receive messages. The app sends these template variables:
-
-   | Variable | Contents |
-   | --- | --- |
-   | `name`, `from_name` | Sender's name |
-   | `email`, `reply_to` | Sender's email address |
-   | `subject` | Message subject |
-   | `message` | Message body |
-
-3. Copy the service ID, template ID and public key into `.env.local`, then restart the development server.
-4. Restrict the service to your domain and set rate limits in the EmailJS dashboard.
-5. Send a real message and confirm that it arrives.
+The recipient address is not an environment variable. It is fixed in `api/contact.ts`.
 
 ## Scripts
 
@@ -159,9 +155,9 @@ VITE_EMAILJS_PUBLIC_KEY=your_public_key
 | `npm run dev` | Start the development server on port 8080 |
 | `npm run build` | Create a production build in `dist/` |
 | `npm run build:dev` | Build in Vite's `development` mode |
-| `npm run preview` | Serve the built `dist/` folder locally |
+| `npm run preview` | Serve the built `dist/` folder locally (without `/api/contact`) |
 | `npm run lint` | Run ESLint |
-| `npm run typecheck` | Type-check the application and the tool configuration files |
+| `npm run typecheck` | Type-check the application, server function, server tests and tool configuration |
 | `npm test` | Run unit and integration tests once |
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run test:e2e` | Run Playwright end-to-end tests |
@@ -201,6 +197,8 @@ The **Contact** item in the sidebar opens a short panel of notes first. **Write 
 
 ```text
 .
+├── api/
+│   └── contact.ts              # Serverless function that sends contact email
 ├── e2e/
 │   └── portfolio.spec.ts       # Playwright end-to-end tests
 ├── public/
@@ -214,11 +212,11 @@ The **Contact** item in the sidebar opens a short panel of notes first. **Write 
 │   │   ├── layout/             # Sidebar (all navigation) and footer
 │   │   ├── ui/                 # Shared button
 │   │   └── *.tsx               # Section wrapper, illustrations, error boundary, etc.
-│   ├── config/                 # Profile details, section list, EmailJS settings
+│   ├── config/                 # Profile details and section list
 │   ├── features/
 │   │   ├── about/
 │   │   ├── approach/           # "Why hire me"
-│   │   ├── contact/            # Form, validation, delivery and their tests
+│   │   ├── contact/            # Form, validation, API request and their tests
 │   │   ├── education/
 │   │   ├── experience/
 │   │   ├── hero/
@@ -230,6 +228,8 @@ The **Contact** item in the sidebar opens a short panel of notes first. **Write 
 │   ├── styles/controls.css     # Button and form control states
 │   ├── index.css               # Global and section styles
 │   └── main.tsx                # Entry point
+├── tests/
+│   └── contactApi.test.ts      # Server function tests
 ├── .env.example
 ├── design.md                   # Design system notes
 ├── index.html                  # Metadata, fonts and pre-paint theme script
@@ -258,7 +258,9 @@ flowchart TD
     E --> H[Feature sections]
     E --> I[SiteFooter]
     H --> J[Contact form]
-    J --> K[EmailJS API]
+    J -->|POST /api/contact| K[Serverless function]
+    K --> L[Resend API]
+    L --> M[manurwr15@gmail.com]
 ```
 
 ### Routing
@@ -288,15 +290,13 @@ The app uses React's built-in state, with no external state library.
 
 An inline script in `index.html` applies the theme before the first paint, which avoids a flash of the wrong colors.
 
-### API integration
+### API
 
-The only external API is EmailJS. `sendContactMessage.ts` loads `emailjs-com` on the first send, strips line breaks and tabs from the name and subject, and stops waiting after 20 seconds. A timeout is reported as "unconfirmed" because the message may still arrive.
-
-Client-side validation and the honeypot can be bypassed, so rely on EmailJS settings for abuse protection.
+The application has one endpoint of its own, `POST /api/contact`, described in [Contact form and email delivery](#contact-form-and-email-delivery). In development, a small plugin in `vite.config.ts` serves the same function.
 
 ### Authentication
 
-The portfolio has no authentication, accounts or protected routes. AWS Cognito and role-based access are mentioned in the content as part of the professional work it describes.
+The portfolio has no user authentication, accounts or protected routes. The server authenticates to Resend with the API key. AWS Cognito and role-based access are mentioned in the content as part of the professional work it describes.
 
 ### Styling
 
@@ -305,6 +305,53 @@ Design tokens are defined in `tokens.css` and `src/app/portfolioTheme.ts`. Casca
 ### Build output
 
 `vite.config.ts` splits React, Astryx and StyleX into separate vendor chunks.
+
+## Contact form and email delivery
+
+Every message sent from the form is emailed to **`manurwr15@gmail.com`**.
+
+1. The form validates the four fields in the browser.
+2. `sendContactMessage.ts` posts them as JSON to `/api/contact`.
+3. `api/contact.ts` checks the request, validates the fields again with the same rules and calls Resend.
+4. The email has the subject `Portfolio: <subject>`, lists the sender's name, email, subject and message, and sets **Reply-To** to the sender, so you can reply directly.
+
+The form shows a loading state while sending, and a success message only after Resend accepts the email. Acceptance does not guarantee arrival in the inbox.
+
+### Set up delivery
+
+1. Create a [Resend](https://resend.com/) account **using `manurwr15@gmail.com`**. Without a verified domain, Resend's test sender delivers only to the account owner's address.
+2. Create an API key.
+3. Set `RESEND_API_KEY` in `.env.local` for development and in the Vercel project for production.
+4. Restart the development server or redeploy.
+5. Send a test message and check the inbox and spam folder.
+
+To send from your own address, verify a domain in Resend and set `CONTACT_FROM`.
+
+### API reference
+
+Request:
+
+```sh
+curl -X POST http://localhost:8080/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Jane Doe","email":"jane@example.com","subject":"Frontend role","message":"I would like to connect."}'
+```
+
+A successful request returns `{"ok":true}`. Errors return `{"error":"..."}`.
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Resend accepted the email |
+| 400 | Missing or invalid fields, malformed JSON, or a body over 10,000 characters |
+| 403 | The request came from another website's origin |
+| 415 | The content type is not `application/json` |
+| 502 | Resend rejected the request or could not be reached |
+| 503 | `RESEND_API_KEY` is not set |
+| 504 | Resend did not answer within 10 seconds (the form reports delivery as unconfirmed) |
+
+### Abuse protection
+
+The recipient is fixed, header fields are reduced to a single line and the origin of browser requests is checked. Scripts can still call the endpoint directly, and the function does no rate limiting. If spam becomes a problem, add a rate limit rule for `/api/contact` in the [Vercel Firewall](https://vercel.com/docs/vercel-firewall).
 
 ## Editing content
 
@@ -345,7 +392,7 @@ Some tests check for specific text, links and counts, so update them when the co
 npm test
 ```
 
-Vitest runs in a jsdom environment. The tests in `src/features/contact/` cover validation rules and the form's invalid, success, repeat-submit and failure paths.
+Vitest covers two areas. The tests in `src/features/contact/` run in jsdom and check the validation rules and the form's invalid, success, repeat-submit and failure paths. `tests/contactApi.test.ts` runs in Node and checks the server function's recipient, input validation and provider error handling, with Resend mocked.
 
 ### End-to-end tests
 
@@ -356,7 +403,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright starts its own development server on port 4173 with placeholder EmailJS values, and intercepts the delivery request, so no email is sent. The tests run in Chromium and cover navigation, responsive layouts, the project filter and case study, themes, the 404 page, the résumé download, clipboard copy and the contact form.
+Playwright starts its own development server on port 4173 and intercepts the delivery request in the browser, so no email is sent. The tests run in Chromium and cover navigation, responsive layouts, the project filter and case study, themes, the 404 page, the résumé download, clipboard copy and the contact form.
 
 ### Before opening a pull request
 
@@ -366,16 +413,25 @@ npm run lint && npm run typecheck && npm test && npm run build && npm run test:e
 
 ## Deployment
 
-`npm run build` produces a static site in `dist/`.
+The production site is at <https://portfolio-phi-azure-yk0noupqbd.vercel.app/>. The GitHub repository is connected to Vercel, which deploys each push to `main` to production. Each commit on [`main`](https://github.com/Manukaushikk/Portfolio-2.0/commits/main) shows the result of its deployment.
 
-### Vercel
+`npm run build` produces the static site in `dist/`. Vercel also builds `api/contact.ts` as a serverless function.
 
-1. Import the GitHub repository into Vercel.
+### Deploy your own copy
+
+1. Import the repository into Vercel.
 2. Use the **Vite** preset (build command `npm run build`, output directory `dist`).
-3. Add the three [environment variables](#environment-variables) in the project settings.
-4. Deploy. Redeploy after changing a variable, because values are embedded at build time.
+3. Add the [environment variables](#environment-variables).
+4. Change the recipient in `api/contact.ts` to your own address.
+5. Deploy.
 
-`vercel.json` rewrites all paths to `index.html`, so section URLs work when opened or reloaded directly:
+### Production environment variables
+
+In the Vercel dashboard, open the project, go to **Settings → Environment Variables**, add `RESEND_API_KEY` for the **Production** environment and redeploy. A new value applies only to deployments made after it is saved.
+
+### Routing on Vercel
+
+`vercel.json` rewrites page paths to `index.html`, so section URLs work when opened or reloaded directly. Vercel serves files and functions before applying the rewrite, so `/api/contact` still reaches the function.
 
 ```json
 {
@@ -383,21 +439,37 @@ npm run lint && npm run typecheck && npm test && npm run build && npm run test:e
 }
 ```
 
-### Other static hosts
+### Other hosts
 
-Upload `dist/` and configure the host to serve `index.html` for unknown paths. The build expects to be served from the domain root.
+The static site works on any host that serves `index.html` for unknown paths from the domain root. The contact form also needs `api/contact.ts` to run at `/api/contact`, which may require adapting it to that host.
 
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
-| The form always says the message could not be sent | All three variables are set, and the server was restarted or the site rebuilt afterwards |
-| EmailJS returns `Gmail_API: Invalid grant` | Reconnect the Gmail account in the EmailJS dashboard |
+| The form says the message could not be sent | The server log or Vercel function log shows the reason |
+| Log shows `RESEND_API_KEY is not set` | Add the variable, then restart or redeploy |
+| Log shows status `401` | The API key is wrong or revoked |
+| Log shows status `403` | Without a verified domain, the recipient must be the Resend account owner's address |
+| No email after a success message | Check the spam folder and the email log in the Resend dashboard |
+| The form fails under `npm run preview` | Preview serves static files only. Use `npm run dev` |
 | A section URL returns 404 after deployment | The host must fall back to `index.html` |
 | Playwright reports a missing browser | Run `npx playwright install chromium` |
 | Port 8080 is in use | Run `npm run dev -- --port 3000` |
 
 The repository also contains an older `bun.lockb`. Use npm, since `package-lock.json` is the lockfile that these instructions rely on.
+
+## References
+
+- [Vite documentation](https://vite.dev/guide/)
+- [React documentation](https://react.dev/)
+- [React Router documentation](https://reactrouter.com/)
+- [Tailwind CSS v3 documentation](https://v3.tailwindcss.com/docs)
+- [Vercel Functions](https://vercel.com/docs/functions)
+- [Vercel environment variables](https://vercel.com/docs/environment-variables)
+- [Resend: send email API](https://resend.com/docs/api-reference/emails/send-email)
+- [Playwright documentation](https://playwright.dev/docs/intro)
+- [Vitest documentation](https://vitest.dev/guide/)
 
 ## Contributing
 
