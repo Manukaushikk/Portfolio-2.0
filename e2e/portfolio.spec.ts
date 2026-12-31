@@ -270,3 +270,39 @@ test("shows loading, then an error and no success when the contact API fails", a
     .or(page.getByRole("link", { name: "Open in email app" }))).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+for (const viewport of [{ width: 375, height: 812 }, { width: 1280, height: 900 }]) {
+  test(`sends once and resets the contact form at ${viewport.width}px`, async ({ page }) => {
+    let requests = 0;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/api/contact", async (route) => {
+      requests += 1;
+      await held;
+      await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+
+    await page.setViewportSize(viewport);
+    await page.goto("/contact");
+    const name = page.getByRole("textbox", { name: "Full name" });
+    await name.fill("Jane Doe");
+    await page.getByRole("textbox", { name: "Email" }).fill("jane@example.com");
+    await page.getByRole("textbox", { name: "Subject" }).fill("Frontend role");
+    await page.getByRole("textbox", { name: "Message" }).fill("I would like to discuss a role.");
+    await page.getByRole("button", { name: "Send message" }).dblclick();
+
+    const form = page.getByRole("form", { name: "Send a message" });
+    await expect(form).toHaveAttribute("aria-busy", "true");
+    await name.press("Enter");
+    await expect(page.getByText(/Message sent/)).toHaveCount(0);
+    release();
+
+    await expect(page.getByText(/Message sent/)).toBeVisible();
+    expect(requests).toBe(1);
+    await page.getByRole("button", { name: "Send another message" }).click();
+    await expect(name).toHaveValue("");
+    await expect(name).toBeFocused();
+    const overflow = await page.evaluate(() => document.body.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

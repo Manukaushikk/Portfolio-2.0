@@ -125,4 +125,27 @@ describe("ContactForm", () => {
     expect(sendMock).not.toHaveBeenCalled();
     expect(screen.queryByText(/Message sent/)).toBeNull();
   });
+
+  it("sends once however many times the button is clicked", () => {
+    sendMock.mockReturnValue(new Promise(() => {}));
+    render(<ContactForm />);
+    fill();
+    const button = screen.getByRole("button", { name: "Send message" });
+    for (let click = 0; click < 5; click += 1) fireEvent.click(button);
+
+    expect(sendMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns an empty, focused form after a successful submission", async () => {
+    sendMock.mockResolvedValue(undefined);
+    render(<ContactForm />);
+    fill();
+    send();
+    fireEvent.click(await screen.findByRole("button", { name: "Send another message" }));
+
+    for (const label of [/Full name/, /Email/, /Subject/, /Message/]) {
+      expect(screen.getByRole<HTMLInputElement>("textbox", { name: label }).value).toBe("");
+    }
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: /Full name/ }));
+  });
 });

@@ -27,7 +27,7 @@ describe("sendContactMessage", () => {
     expect(JSON.parse(String(init?.body))).toEqual(values);
   });
 
-  it.each([400, 403, 415, 500, 502, 503])("fails on status %i", async (status) => {
+  it.each([400, 401, 403, 415, 429, 500, 502, 503])("fails on status %i", async (status) => {
     respond(status);
     await expect(sendContactMessage(values)).rejects.toThrow(`status ${status}`);
   });

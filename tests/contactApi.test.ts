@@ -62,6 +62,14 @@ describe("POST /api/contact", () => {
     expect(provider).not.toHaveBeenCalled();
   });
 
+  it.each([400, 401, 403, 429, 500])("reports failure when Resend answers %i", async (status) => {
+    provider.mockResolvedValue(new Response('{"message":"provider detail"}', { status }));
+    const response = await post(valid);
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "The email provider rejected the message" });
+  });
+
   it("reports a network failure as an error", async () => {
     provider.mockRejectedValue(new TypeError("fetch failed"));
     expect((await post(valid)).status).toBe(502);
