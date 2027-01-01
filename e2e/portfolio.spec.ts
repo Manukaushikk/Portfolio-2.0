@@ -130,9 +130,10 @@ test.describe("navigation", () => {
     expect(small).toEqual([]);
   });
 
-  test("lets keyboard users skip to the content", async ({ page }) => {
+  test("lets keyboard users skip to the content", async ({ page, browserName }) => {
     await page.goto("/");
-    await page.keyboard.press("Tab");
+    // On a Mac, Safari reaches buttons and links with Option+Tab unless the visitor changes a setting.
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
     await expect(page.getByRole("button", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main")).toBeFocused();
@@ -248,6 +249,7 @@ test.describe("motion", () => {
   });
 
   test("builds the live structure, keeps it across navigation and recolours it with the theme", async ({ page }) => {
+    test.slow(); // Test browsers draw the 3D scene without a graphics card.
     await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
     const problems = watchConsole(page);
     await page.goto("/");
@@ -260,7 +262,7 @@ test.describe("motion", () => {
     await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "About" }).click();
     await expect(title(page, "about")).toBeInViewport();
     await expect(page.locator("canvas")).toHaveAttribute("data-original", "yes");
-    // Software rendering in test browsers reports GPU stalls as performance notes, not faults.
-    expect(problems.filter((problem) => !problem.includes("GPU stall"))).toEqual([]);
+    // Notes about the graphics driver, not faults: stalls in software rendering, and how Firefox filters shadows.
+    expect(problems.filter((problem) => !/GPU stall|Depth texture comparison/.test(problem))).toEqual([]);
   });
 });

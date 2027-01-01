@@ -13,8 +13,8 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Manu Kaushik, Frontend Developer" />
     <meta name="twitter:description" content="Engineering digital experiences with precision." />
-    <link rel="preload" as="image" type="image/webp" href="/src/assets/stills/top-light.webp" media="not all" data-theme="light" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/src/assets/stills/top-dark.webp" media="not all" data-theme="dark" fetchpriority="high" />
+    <link rel="hero-still" as="image" type="image/webp" href="/src/assets/stills/top-light.webp" data-theme="light" fetchpriority="high" />
+    <link rel="hero-still" as="image" type="image/webp" href="/src/assets/stills/top-dark.webp" data-theme="dark" fetchpriority="high" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       // Runs before first paint so the page never flashes the wrong theme. src/app/theme.tsx takes over from here.
@@ -23,8 +23,8 @@
         try { saved = localStorage.getItem("theme"); } catch (error) { /* storage is blocked */ }
         var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.classList.toggle("dark", dark);
-        // Only the hero image for this theme is worth fetching early.
-        document.querySelector('link[data-theme="' + (dark ? "dark" : "light") + '"]').media = "all";
+        // Browsers ignore the two hero-still links until one becomes a preload, so only this theme's image is fetched early.
+        document.querySelector('link[data-theme="' + (dark ? "dark" : "light") + '"]').rel = "preload";
         if (dark) document.querySelector('meta[name="theme-color"]').content = "#111715";
       })();
     </script>

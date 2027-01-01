@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ export interface ButtonProps {
   download?: string;
   target?: string;
   rel?: string;
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLElement>;
   "aria-haspopup"?: "dialog";
 }
 

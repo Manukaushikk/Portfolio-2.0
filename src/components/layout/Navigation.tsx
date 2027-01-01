@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
@@ -56,13 +56,18 @@ function Rail({ activeId }: { activeId: SectionId }) {
 function TopBar({ activeId }: { activeId: SectionId }) {
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
+  const open = (event: MouseEvent<HTMLElement>) => {
+    // Safari does not focus a clicked button, and the dialog hands focus back to whatever had it.
+    event.currentTarget.focus();
+    menu.current?.showModal();
+  };
 
   return (
     <header className="top-bar">
       <HomeLink />
       <div className="top-bar-actions">
         <ThemeSwitch />
-        <Button variant="tertiary" iconOnly label="Open menu" icon={<Menu aria-hidden />} aria-haspopup="dialog" onClick={() => menu.current?.showModal()} />
+        <Button variant="tertiary" iconOnly label="Open menu" icon={<Menu aria-hidden />} aria-haspopup="dialog" onClick={open} />
       </div>
       <dialog ref={menu} className="menu" aria-label="Menu" data-lenis-prevent>
         <div className="menu-head">

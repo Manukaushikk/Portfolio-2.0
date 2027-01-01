@@ -14,7 +14,7 @@ Single-page portfolio for a frontend developer working with React and TypeScript
 
 ```sh
 npm install
-npx playwright install chromium   # once, for the browser tests
+npx playwright install chromium firefox webkit   # once, for the browser tests
 npm run dev                       # http://localhost:8080
 ```
 
