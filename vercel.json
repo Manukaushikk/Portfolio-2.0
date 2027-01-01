@@ -1,4 +1,10 @@
 {
+  "headers": [
+    {
+      "source": "/pdfs/Manu_CV.pdf",
+      "headers": [{ "key": "Content-Disposition", "value": "inline; filename=\"Manu_Kaushik_CV.pdf\"" }]
+    }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
