@@ -1,33 +1,64 @@
-import { Section } from "@/components/Section";
-import LayersFigure from "./LayersFigure";
-import { TechnologyGraph } from "@/components/PortfolioIllustrations";
-import { skillGroups } from "./data";
+import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import { Section, SectionHeader } from "@/components/Section";
+import { Stage } from "@/scenes/Stage";
+import { useScene } from "@/scenes/sceneContext";
+import { DisciplinePanel } from "./DisciplinePanel";
+import { disciplines, type DisciplineId } from "./data";
 
+const keySteps: Readonly<Record<string, (index: number) => number>> = {
+  ArrowDown: (index) => index + 1,
+  ArrowRight: (index) => index + 1,
+  ArrowUp: (index) => index - 1,
+  ArrowLeft: (index) => index - 1,
+  Home: () => 0,
+  End: () => disciplines.length - 1,
+};
+
+/** Tabs for seven disciplines. The choice also lights up the matching tower and bridges in the 3D structure. */
 export function Skills() {
+  const [activeId, setActiveId] = useState<DisciplineId>(disciplines[0].id);
+  const tabs = useRef<HTMLDivElement>(null);
+  const { discipline } = useScene();
+
+  const choose = useCallback((id: DisciplineId) => {
+    discipline.current = id;
+    setActiveId(id);
+  }, [discipline]);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    const step = keySteps[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const index = step(disciplines.findIndex(({ id }) => id === activeId));
+    const next = disciplines[(index + disciplines.length) % disciplines.length];
+    choose(next.id);
+    tabs.current?.querySelector<HTMLElement>(`#tab-${next.id}`)?.focus();
+  };
+
+  const active = disciplines.find(({ id }) => id === activeId) ?? disciplines[0];
+
   return (
-    <Section id="skills" title="Technical range" description="Tools and technologies used across the work, grouped by how they serve the product.">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(12rem,0.42fr)] lg:gap-10">
-        <dl>
-          {skillGroups.map((group) => (
-            <div key={group.title} className="skill-row">
-              <dt className="text-sm font-medium">{group.title}</dt>
-              <dd>
-                <div className="skill-list text-sm text-muted-foreground">
-                  {group.items.map((item) => <span key={item}>{item}</span>)}
-                </div>
-                <p className="skill-evidence">{group.evidence}</p>
-              </dd>
-            </div>
+    <Section id="skills">
+      <SectionHeader id="skills" title="Seven disciplines that work as one" description="Choose a discipline to see the tools behind it and the work it connects to." />
+      <div className="skills-grid">
+        <div ref={tabs} role="tablist" aria-label="Disciplines" aria-orientation="vertical" className="skill-tabs" onKeyDown={handleKeyDown}>
+          {disciplines.map(({ id, title }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={id === activeId}
+              aria-controls="skill-panel"
+              tabIndex={id === activeId ? 0 : -1}
+              onClick={() => choose(id)}
+            >
+              {title}
+            </button>
           ))}
-        </dl>
-        <aside className="hairline-panel self-start border-t pt-3 lg:sticky lg:top-24" aria-label="Frontend architecture illustration">
-          <TechnologyGraph className="skills-graph" />
-          <LayersFigure />
-          <h3 className="mt-4 text-sm font-medium">Interfaces connect people to systems.</h3>
-          <p className="mt-1 max-w-xs text-sm leading-6 text-muted-foreground">
-            Components, application state, and data should work together without blurring their responsibilities.
-          </p>
-        </aside>
+        </div>
+        <Stage id="skills" className="skills-stage" />
+        <DisciplinePanel key={active.id} discipline={active} onChoose={choose} />
       </div>
     </Section>
   );

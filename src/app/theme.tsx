@@ -1,8 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { ThemePreferenceContext, type ThemeMode } from "@/app/themeContext";
-const STORAGE_KEY = "theme";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { ThemePreferenceContext, type ThemeMode, type ThemeOrigin } from "@/app/themeContext";
 
-function getStoredTheme(): ThemeMode | null {
+const STORAGE_KEY = "theme";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+
+function readStoredTheme(): ThemeMode | null {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved === "light" || saved === "dark" ? saved : null;
@@ -11,47 +15,54 @@ function getStoredTheme(): ThemeMode | null {
   }
 }
 
-const readTheme = (): ThemeMode => getStoredTheme()
-  ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const readInitialTheme = (): ThemeMode =>
+  readStoredTheme() ?? (window.matchMedia(DARK_QUERY).matches ? "dark" : "light");
 
+/** Mirrors what the inline script in index.html does before first paint. */
+function applyTheme(theme: ThemeMode) {
+  const root = document.documentElement;
+  root.classList.toggle("dark", theme === "dark");
+  const background = getComputedStyle(root).getPropertyValue("--bg").trim();
+  if (background) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+}
+
+/** Owns the theme: follows the operating system until the visitor chooses, then remembers the choice. */
 export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>(readTheme);
-  const [hasPreference, setHasPreference] = useState(() => getStoredTheme() !== null);
+  const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme);
+
+  useEffect(() => applyTheme(theme), [theme]);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const media = window.matchMedia(DARK_QUERY);
     const followSystem = (event: MediaQueryListEvent) => {
-      if (!hasPreference) setTheme(event.matches ? "dark" : "light");
+      if (!readStoredTheme()) setThemeState(event.matches ? "dark" : "light");
     };
     media.addEventListener("change", followSystem);
     return () => media.removeEventListener("change", followSystem);
-  }, [hasPreference]);
+  }, []);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    root.dataset.theme = theme;
-    if (hasPreference) {
-      try {
-        localStorage.setItem(STORAGE_KEY, theme);
-      } catch {
-        // The choice remains active for this visit when storage is unavailable.
-      }
-    }
-  }, [hasPreference, theme]);
-
-  const toggleTheme = () => {
-    setHasPreference(true);
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
-  };
-  const matchSystemTheme = () => {
+  const setTheme = useCallback((next: ThemeMode, origin?: ThemeOrigin) => {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Nothing was stored.
+      // The choice still applies to this visit when storage is unavailable.
     }
-    setHasPreference(false);
-    setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  };
-  return <ThemePreferenceContext.Provider value={{ theme, toggleTheme, matchSystemTheme }}>{children}</ThemePreferenceContext.Provider>;
+
+    const commit = () => {
+      flushSync(() => setThemeState(next));
+      applyTheme(next);
+    };
+    if (!origin || !document.startViewTransition || window.matchMedia(REDUCED_QUERY).matches) {
+      commit();
+      return;
+    }
+    // index.css grows a circle from this point to reveal the new theme.
+    const root = document.documentElement;
+    root.style.setProperty("--reveal-x", `${origin.x}px`);
+    root.style.setProperty("--reveal-y", `${origin.y}px`);
+    document.startViewTransition(commit);
+  }, []);
+
+  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
+  return <ThemePreferenceContext.Provider value={value}>{children}</ThemePreferenceContext.Provider>;
 }

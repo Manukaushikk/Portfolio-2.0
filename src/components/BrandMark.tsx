@@ -1,20 +1,14 @@
-interface BrandMarkProps {
-  className?: string;
-}
-
 /** A compact, geometric MK monogram for the portfolio's shared brand. */
-export function BrandMark({ className }: BrandMarkProps) {
+export function BrandMark() {
   return (
     <svg
-      aria-label="Manu Kaushik monogram"
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 36 36"
       fill="none"
-      className={className}
+      className="brand-mark"
     >
-      <path d="M4 30V6h4l8 10 8-10h4v24" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="miter" />
-      <path d="M20 19 31 7M20 19l11 11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
-      <path d="M3 33h30" stroke="currentColor" strokeWidth="1" opacity=".45" />
+      <path d="M3 30V6.5L12 18l9-11.5V30" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="miter" />
+      <path d="M25 18 33.5 6.5M25 18l8.5 11.5" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="square" />
     </svg>
   );
 }

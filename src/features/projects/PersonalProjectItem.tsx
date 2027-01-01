@@ -1,29 +1,26 @@
 import { ExternalLink, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TagList } from "@/components/TagList";
+import { useThemePreference } from "@/hooks/useThemePreference";
 import type { PersonalProject } from "./data";
+import { ProjectDetails } from "./ProjectDetails";
 
+const external = { target: "_blank", rel: "noreferrer" } as const;
+
+/** Layered captures of the live app, shown in the same theme as this site. */
 export function PersonalProjectItem({ project }: { project: PersonalProject }) {
+  const { theme } = useThemePreference();
   return (
-    <article className="flex flex-col gap-4">
-      <a
-        href={project.liveUrl}
-        target="_blank"
-        rel="noreferrer"
-        tabIndex={-1}
-        aria-hidden
-        className="block overflow-hidden rounded-xl border transition-colors hover:border-primary"
-      >
-        <img src={project.image} alt={project.imageAlt} width={960} height={600} loading="eager" className="w-full" />
-      </a>
-
-      <h4 className="text-lg font-semibold">{project.name}</h4>
-      <p className="leading-relaxed text-muted-foreground">{project.summary}</p>
-      <TagList label={`Technologies used in ${project.name}`} items={project.technologies} />
-
-      <div className="mt-auto flex flex-wrap gap-2 pt-2">
-        <Button variant="secondary" label="Live demo" icon={<ExternalLink aria-hidden />} href={project.liveUrl} target="_blank" rel="noreferrer" />
-        <Button variant="tertiary" label="Code" icon={<Github aria-hidden />} href={project.codeUrl} target="_blank" rel="noreferrer" />
+    <article className="personal-project">
+      <div className="screens">
+        <img src={project.screens.desktop[theme]} alt={project.screenAlt} width={1440} height={900} loading="lazy" decoding="async" className="screen-desktop" />
+        <img src={project.screens.mobile[theme]} alt="" data-depth="36" width={585} height={1170} loading="lazy" decoding="async" className="screen-mobile" />
+      </div>
+      <div className="personal-project-copy" data-reveal>
+        <ProjectDetails project={project} />
+        <div className="project-actions">
+          <Button variant="secondary" label={`Live site: ${project.name}`} icon={<ExternalLink aria-hidden />} href={project.liveUrl} {...external}>Live site</Button>
+          <Button variant="tertiary" label={`Code: ${project.name} on GitHub`} icon={<Github aria-hidden />} href={project.codeUrl} {...external}>Code</Button>
+        </div>
       </div>
     </article>
   );

@@ -1,48 +1,89 @@
-import veggieBites from "@/assets/veggiebites.jpg";
-import weatherApp from "@/assets/weather-app.jpg";
+import veggieDesktopDark from "@/assets/projects/veggiebites-desktop-dark.webp";
+import veggieDesktopLight from "@/assets/projects/veggiebites-desktop-light.webp";
+import veggieMobileDark from "@/assets/projects/veggiebites-mobile-dark.webp";
+import veggieMobileLight from "@/assets/projects/veggiebites-mobile-light.webp";
+import weatherDesktopDark from "@/assets/projects/weather-desktop-dark.webp";
+import weatherDesktopLight from "@/assets/projects/weather-desktop-light.webp";
+import weatherMobileDark from "@/assets/projects/weather-mobile-dark.webp";
+import weatherMobileLight from "@/assets/projects/weather-mobile-light.webp";
+import type { ThemeMode } from "@/app/themeContext";
 
-export interface Project {
+interface ProjectBase {
   name: string;
   summary: string;
+  contribution: string;
+  features: readonly string[];
   technologies: readonly string[];
 }
 
-export interface PersonalProject extends Project {
-  image: string;
-  imageAlt: string;
+/** Private work for Chetu's clients, described only as far as the resume does. */
+export interface ClientProject extends ProjectBase {
+  workflow: readonly { step: string; detail: string }[];
+}
+
+export interface PersonalProject extends ProjectBase {
+  /** Real captures of the live app, in both of its themes. */
+  screens: Record<"desktop" | "mobile", Record<ThemeMode, string>>;
+  screenAlt: string;
   liveUrl: string;
   codeUrl: string;
 }
 
-export const projects: readonly Project[] = [
+export const clientProjects: readonly ClientProject[] = [
   {
     name: "US Healthcare Claims & Dispute Resolution Platform",
-    summary: "Delivered frontend work across Claims Management, Arbitration, TDI, Federal IDR, and CMS modules. Built reusable interfaces for claims data, status tracking, and EDI 837 / EDI 835 workflows.",
-    technologies: ["React.js", "TypeScript", "Redux Toolkit", "RTK Query", "REST APIs", "Tailwind CSS", "Bootstrap"],
+    summary: "Claims teams follow each case from submission to remittance in one interface.",
+    contribution: "Streamlined case handling across 4 workflow areas with reusable React components.",
+    features: ["Claims data and status tracking", "Arbitration and Federal IDR modules", "Remittance review"],
+    technologies: ["React 18", "TypeScript", "Redux Toolkit", "REST APIs", "Tailwind CSS"],
+    workflow: [
+      { step: "Claim", detail: "EDI 837" },
+      { step: "Status", detail: "Tracking" },
+      { step: "Dispute", detail: "Arbitration, IDR" },
+      { step: "Remittance", detail: "EDI 835" },
+    ],
   },
   {
     name: "AI-Powered Healthcare Management Platform",
-    summary: "Integrated FastAPI-based AI services with EHR data to support patient management, data visualization, and report generation. Implemented AWS Cognito authentication, protected routes, and role-based access for four user roles.",
-    technologies: ["React.js", "TypeScript", "GraphQL", "FastAPI", "AWS Cognito", "RBAC", "Tailwind CSS"],
+    summary: "Admins, doctors, nurses and patients share one platform, and each sees only what their role allows.",
+    contribution: "Developed a scalable platform with granular RBAC, protected routes and AI-driven patient reporting.",
+    features: ["Patient management", "Data visualization", "AI report generation from EHR data"],
+    technologies: ["React 18", "TypeScript", "GraphQL", "FastAPI", "AWS Cognito", "Tailwind CSS"],
+    workflow: [
+      { step: "Sign in", detail: "AWS Cognito" },
+      { step: "Role", detail: "RBAC, 4 roles" },
+      { step: "Records", detail: "EHR data" },
+      { step: "Report", detail: "FastAPI services" },
+    ],
   },
 ];
 
 export const personalProjects: readonly PersonalProject[] = [
   {
     name: "VeggieBites",
-    summary: "Vegetarian recipe finder with smart filtering, detailed recipe pages, nutritional information, and light and dark themes.",
-    technologies: ["React 18", "TypeScript", "Tailwind CSS", "Vite", "React Router"],
-    image: veggieBites,
-    imageAlt: "VeggieBites recipe list with category and difficulty filters",
+    summary: "A vegetarian recipe finder that gets from craving to ingredient list quickly.",
+    contribution: "Sole contributor, from interface to deployment.",
+    features: ["Search with category and difficulty filters", "Recipe pages with ingredients and nutrition", "Light and dark themes"],
+    technologies: ["React 18", "TypeScript", "Tailwind CSS", "React Router", "Vite"],
+    screens: {
+      desktop: { light: veggieDesktopLight, dark: veggieDesktopDark },
+      mobile: { light: veggieMobileLight, dark: veggieMobileDark },
+    },
+    screenAlt: "VeggieBites recipe list with search, category and difficulty filters",
     liveUrl: "https://recipe-finder-dun-nu.vercel.app/",
     codeUrl: "https://github.com/Manukaushikk/Recipe-Finder",
   },
   {
     name: "Weather App",
-    summary: "Responsive weather app with city search, mock current conditions, a 5-day forecast, and light and dark themes.",
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Vite"],
-    image: weatherApp,
-    imageAlt: "Weather app showing city search and current conditions for New York",
+    summary: "City weather at a glance: conditions, details and the week ahead. It runs on sample data, not a live feed.",
+    contribution: "Sole contributor, from interface to deployment.",
+    features: ["City search with suggestions", "Wind, pressure, visibility and UV details", "5-day forecast"],
+    technologies: ["React 18", "TypeScript", "Tailwind CSS", "Vite"],
+    screens: {
+      desktop: { light: weatherDesktopLight, dark: weatherDesktopDark },
+      mobile: { light: weatherMobileLight, dark: weatherMobileDark },
+    },
+    screenAlt: "Weather app showing current conditions for New York",
     liveUrl: "https://weather-app-tau-six-15.vercel.app/",
     codeUrl: "https://github.com/Manukaushikk/Weather-App-2.0",
   },

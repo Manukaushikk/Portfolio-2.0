@@ -1,37 +1,50 @@
+import { useRef } from "react";
+import { Navigation } from "@/components/layout/Navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { Contact } from "@/features/contact/Contact";
 import { About } from "@/features/about/About";
-import { Approach } from "@/features/approach/Approach";
-import { Education } from "@/features/education/Education";
+import { Contact } from "@/features/contact/Contact";
 import { Experience } from "@/features/experience/Experience";
 import { Hero } from "@/features/hero/Hero";
 import { Projects } from "@/features/projects/Projects";
 import { Skills } from "@/features/skills/Skills";
+import { useSectionNavigation } from "@/hooks/useSectionNavigation";
+import { useSmoothScroll } from "@/motion/useSmoothScroll";
+import { useStory } from "@/motion/useStory";
+import { SceneProvider } from "@/scenes/SceneProvider";
+import { StructureLayer } from "@/scenes/StructureLayer";
+
+/** Every section, kept apart from HomePage so a change of active link does not re-render them. */
+function Story() {
+  const story = useRef<HTMLDivElement>(null);
+  useStory(story);
+  return (
+    <SceneProvider>
+      <StructureLayer />
+      <div ref={story} className="site-frame">
+        <main id="main" tabIndex={-1}>
+          <Hero />
+          <About />
+          <Skills />
+          <Projects />
+          <Experience />
+          <Contact />
+        </main>
+        <SiteFooter />
+      </div>
+    </SceneProvider>
+  );
+}
+
+const story = <Story />;
 
 export default function HomePage() {
+  const scrollTo = useSmoothScroll();
+  const activeId = useSectionNavigation(scrollTo);
   return (
     <>
-      <a href="/" data-scroll-target="main" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
-        Skip to content
-      </a>
-      <div aria-hidden className="site-backdrop" />
-      <Sidebar />
-      <div className="site-frame">
-        <div className="site-sheet">
-          <main id="main">
-            <Hero />
-            <About />
-            <Experience />
-            <Projects />
-            <Skills />
-            <Approach />
-            <Education />
-            <Contact />
-          </main>
-          <SiteFooter />
-        </div>
-      </div>
+      <button type="button" className="skip-link" onClick={() => document.getElementById("main")?.focus()}>Skip to content</button>
+      <Navigation activeId={activeId} />
+      {story}
     </>
   );
 }

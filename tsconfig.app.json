@@ -28,5 +28,5 @@
     }
   },
   "include": ["src"],
-  "exclude": ["src/**/* 2.*", "src/**/* 3.*"]
+  "exclude": ["src/**/* ?.*"]
 }
