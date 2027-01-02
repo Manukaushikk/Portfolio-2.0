@@ -14,7 +14,8 @@
   main:focus-visible, section:focus-visible { outline: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+    /* No transitions at all: a very short one on every element would make colours trickle from parent to child, level by level. */
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition: none !important; }
   }
 }
 

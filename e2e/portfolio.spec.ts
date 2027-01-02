@@ -216,6 +216,18 @@ test.describe("themes", () => {
     await expect(page.getByRole("radio", { name: "Dark theme" })).toBeChecked();
   });
 
+  test("changes every colour at once when motion is reduced", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    // Even a very short transition makes nested text wait for its parents, so the new colour would trickle down the page.
+    const transitions = await page.getByRole("radio", { name: "Dark theme" }).evaluate((radio: HTMLInputElement) => {
+      radio.click();
+      return document.getAnimations().filter((animation) => animation instanceof CSSTransition).length;
+    });
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(transitions).toBe(0);
+  });
+
   test("fetches only the hero image of the saved theme, even when the system prefers the other", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.addInitScript(() => localStorage.setItem("theme", "dark"));
