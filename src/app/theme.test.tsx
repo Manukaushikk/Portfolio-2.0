@@ -56,4 +56,18 @@ describe("theme preference", () => {
     renderSwitch();
     expect(isDark()).toBe(false);
   });
+
+  it("stays quiet when a quick second choice cuts the first reveal short", async () => {
+    mockSystemTheme(false);
+    document.startViewTransition = ((update: () => void) => {
+      update();
+      return { ready: Promise.reject(new DOMException("Transition was skipped", "AbortError")) };
+    }) as unknown as typeof document.startViewTransition;
+    renderSwitch();
+    fireEvent.click(screen.getByRole("radio", { name: "Dark theme" }));
+    Reflect.deleteProperty(document, "startViewTransition");
+    // Vitest fails the run if nothing handles the rejection by now.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(isDark()).toBe(true);
+  });
 });

@@ -60,7 +60,8 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.style.setProperty("--reveal-x", `${origin.x}px`);
     root.style.setProperty("--reveal-y", `${origin.y}px`);
-    document.startViewTransition(commit);
+    // A second choice during the reveal cuts the first one short. The theme still changes, so that is not an error.
+    document.startViewTransition(commit).ready.catch(() => {});
   }, []);
 
   const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);

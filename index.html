@@ -21,7 +21,7 @@
       (function () {
         var saved = null;
         try { saved = localStorage.getItem("theme"); } catch (error) { /* storage is blocked */ }
-        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
         // Browsers ignore the two hero-still links until one becomes a preload, so only this theme's image is fetched early.
         document.querySelector('link[data-theme="' + (dark ? "dark" : "light") + '"]').rel = "preload";

@@ -98,6 +98,12 @@ test.describe("navigation", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/about$/);
     await expect(title(page, "about")).toBeInViewport();
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    await page.goForward();
+    await expect(title(page, "projects")).toBeInViewport();
   });
 
   test("opens every section directly and after a reload", async ({ page }) => {
@@ -156,8 +162,13 @@ test.describe("navigation", () => {
     const problems = watchConsole(page);
     await page.goto("/not-a-page");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await expect(page).toHaveTitle("Page not found, Manu Kaushik");
+    const noIndex = page.locator('meta[name="robots"][content="noindex"]');
+    await expect(noIndex).toHaveCount(1);
     await page.getByRole("link", { name: "Back to home" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Manu Kaushik" })).toBeVisible();
+    await expect(page).toHaveTitle("Manu Kaushik, Frontend Developer");
+    await expect(noIndex).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 });
@@ -240,6 +251,26 @@ test.describe("themes", () => {
     expect(new Set(heroImages)).toEqual(new Set(["top-dark"]));
   });
 
+  test("ignores a saved theme it does not know, from the first image on", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => localStorage.setItem("theme", "sepia"));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator('link[data-theme="dark"]')).toHaveAttribute("rel", "preload");
+    await expect(page.locator('link[data-theme="light"]')).not.toHaveAttribute("rel", "preload");
+  });
+
+  test("shows what is selected in high-contrast mode", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "Safari has no high-contrast mode.");
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/skills");
+    const fill = (selector: string, pseudo?: string) => page.locator(selector).first()
+      .evaluate((element, part) => getComputedStyle(element, part).backgroundColor, pseudo);
+    expect(await fill("[role=tab][aria-selected=true]")).not.toBe(await fill("[role=tab][aria-selected=false]"));
+    expect(await fill(".theme-switch", "::before")).not.toBe(await fill(".theme-switch"));
+  });
+
   test("shows project screens in the matching theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/projects");
@@ -271,6 +302,29 @@ test("fits every screen from 320 to 2560 pixels wide", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test("keeps all text on screen when the visitor widens its spacing", async ({ page }) => {
+  await page.goto("/");
+  // The spacing that WCAG 1.4.12 says a page must survive.
+  await page.addStyleTag({ content: "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }" });
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const findCutText = () => page.evaluate(() => {
+      const cut: string[] = [];
+      const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const text = walker.currentNode as Text;
+        if (!text.data.trim() || text.parentElement!.closest("[role=tablist], .sr-only")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const limit = text.parentElement!.closest(".section-title")?.getBoundingClientRect().right ?? innerWidth;
+        if ([...range.getClientRects()].some(({ right }) => right > Math.min(limit, innerWidth) + 3)) cut.push(text.data);
+      }
+      return cut;
+    });
+    await expect.poll(findCutText, { message: `at ${width}px` }).toEqual([]);
+  }
+});
+
 test.describe("motion", () => {
   test("keeps still images and no canvas when motion is reduced", async ({ page }) => {
     await page.goto("/");
@@ -294,5 +348,40 @@ test.describe("motion", () => {
     await expect(page.locator("canvas")).toHaveAttribute("data-original", "yes");
     // Notes about the graphics driver, not faults: stalls in software rendering, and how Firefox filters shadows.
     expect(problems.filter((problem) => !/GPU stall|Depth texture comparison/.test(problem))).toEqual([]);
+  });
+
+  test("survives quick theme changes and ends on the last choice", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/");
+    await page.getByTitle("Dark theme").evaluate((dark) => {
+      const light = dark.parentElement!.querySelector<HTMLElement>('[title="Light theme"]')!;
+      for (const choice of [dark, light, dark, light, dark]) (choice as HTMLElement).click();
+    });
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.getByRole("radio", { name: "Dark theme" })).toBeChecked();
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => "animationName" in a && a.animationName === "theme-reveal").length)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("returns to the still images when the graphics card drops the scene", async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await expect(page.locator(".structure-layer")).toHaveAttribute("data-live", "true", { timeout: 20_000 });
+    await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+    await expect(page.locator("[data-stage=top] img")).toHaveCSS("opacity", "1");
+    await expect(page.locator("[data-stage=about] img")).toHaveCount(1);
+  });
+
+  test("keeps the still images when the 3D code cannot be downloaded", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.route(/StructureCanvas/, (route) => route.abort());
+    const failed = page.waitForEvent("requestfailed", (request) => request.url().includes("StructureCanvas"));
+    await page.goto("/");
+    await failed;
+    await expect(page.locator("[data-stage=top] img")).toHaveCSS("opacity", "1");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 });

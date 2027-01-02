@@ -38,6 +38,7 @@ npm run build
 | `src/motion` | Smooth scrolling and scroll reveals |
 | `src/app/theme.tsx` | Theme preference. `index.html` applies it before first paint |
 | `design.md` | Design decisions |
+| `vercel.json` | Page addresses, caching and security headers. A test checks that it allows the script in `index.html` |
 
 ## The 3D layer
 

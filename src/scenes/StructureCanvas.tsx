@@ -13,7 +13,7 @@ const quality = {
 };
 
 /** Loaded on demand. Renders only while a structure is on screen; Structure requests each next frame. */
-export default function StructureCanvas() {
+export default function StructureCanvas({ onLost }: { onLost: () => void }) {
   const { theme } = useThemePreference();
   const { maxDpr, castShadows } = useMediaQuery("(min-width: 768px) and (pointer: fine)") ? quality.full : quality.compact;
   const [dprScale, setDprScale] = useState(1);
@@ -42,7 +42,7 @@ export default function StructureCanvas() {
           </>
         )}
       </Environment>
-      <Structure theme={theme} castShadows={castShadows} />
+      <Structure theme={theme} castShadows={castShadows} onLost={onLost} />
     </Canvas>
   );
 }

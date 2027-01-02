@@ -19,12 +19,14 @@ const KINETIC_AXIS = new THREE.Vector3(1, 0, 0);
 interface StructureProps {
   theme: ThemeMode;
   castShadows: boolean;
+  /** Called when the browser takes the graphics context away, for example after the computer sleeps. */
+  onLost: () => void;
 }
 
 /** The kit of parts: one instanced mesh that stands in whichever reserved space is on screen. */
-export function Structure({ theme, castShadows }: StructureProps) {
+export function Structure({ theme, castShadows, onLost }: StructureProps) {
   const { stages, discipline, setIsLive } = useScene();
-  const { camera, size, invalidate } = useThree();
+  const { camera, gl, size, invalidate } = useThree();
   const rig = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const mesh = useRef<THREE.InstancedMesh>(null);
@@ -85,6 +87,13 @@ export function Structure({ theme, castShadows }: StructureProps) {
   }, [live, invalidate]);
 
   useEffect(() => () => setIsLive(false), [setIsLive]);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.addEventListener("webglcontextlost", onLost);
+    // Fiber drops the context itself after unmounting, which must not count as a loss.
+    return () => canvas.removeEventListener("webglcontextlost", onLost);
+  }, [gl, onLost]);
 
   useFrame(({ clock }, rawDelta) => {
     const group = rig.current;

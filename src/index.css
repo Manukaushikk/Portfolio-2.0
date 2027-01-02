@@ -6,8 +6,8 @@
   * { border-color: var(--line); }
   html, body { overflow-x: clip; }
   html { scroll-padding-top: var(--bar); }
-  body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { overflow-wrap: break-word; text-wrap: balance; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.6; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
   p, dd, li { text-wrap: pretty; }
   ::selection { background: var(--accent); color: var(--on-accent); }
   :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: var(--radius-sm); }
@@ -48,7 +48,7 @@
 
   /* Type. Display text uses the font's expanded width. */
   .section-title, .hero-name, .hero-headline, .menu-nav { font-stretch: var(--display-stretch); }
-  .section-header { display: grid; gap: var(--space-3); }
+  .section-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .section-title { overflow: clip; overflow-clip-margin: 2px; max-width: 18ch; margin-left: -0.04em; padding-bottom: 0.1em; font-size: var(--text-heading); font-weight: 620; letter-spacing: -0.025em; line-height: 1.04; }
   .section-title > span { display: block; }
   .section-description { max-width: 46ch; color: var(--muted); font-size: var(--text-lead); line-height: 1.45; }
@@ -60,7 +60,7 @@
 
   /* Hero. The name is the ground the structure stands on. */
   .hero { position: relative; }
-  .hero-grid { container-type: inline-size; display: grid; min-height: calc(100svh - var(--bar)); padding-block: var(--space-3) var(--space-4); }
+  .hero-grid { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100svh - var(--bar)); padding-block: var(--space-3) var(--space-4); }
   .hero-name { z-index: 0; font-size: 17.4cqw; font-weight: 720; letter-spacing: -0.045em; line-height: 0.86; text-transform: uppercase; }
   .hero-name span { display: block; }
   .hero-copy { position: relative; z-index: 2; display: grid; justify-items: start; gap: var(--space-2); }
@@ -86,7 +86,8 @@
     .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: minmax(0, 1fr) auto; }
     .hero-copy { align-self: center; padding-block: var(--space-3); }
     .hero-stage { grid-area: 1 / 2; align-self: end; width: min(108%, 84svh); margin-block: 0 -5.5cqw; }
-    .hero-name { grid-area: 2 / 1 / auto / span 2; margin-left: -0.045em; font-size: 10.9cqw; white-space: nowrap; }
+    /* The extra width keeps the name on one line, yet lets it wrap when a visitor widens the letter spacing. */
+    .hero-name { grid-area: 2 / 1 / auto / span 2; margin-inline: -0.045em -0.25em; font-size: 10.9cqw; }
     .hero-name span { display: inline; }
   }
 
