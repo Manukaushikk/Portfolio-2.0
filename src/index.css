@@ -169,8 +169,10 @@
     .workflow li:nth-child(4) { margin-left: 36%; }
     .workflow li:not(:last-child)::after { left: 50%; }
     .personal-project { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); align-items: center; gap: var(--space-8); margin-top: 128px; }
-    .personal-project:nth-last-child(1) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-    .personal-project:nth-last-child(1) .screens { order: 2; padding: 0 0 8% 12%; }
+    /* Every other project puts its screens on the right, and the last one also puts its phone on the left. */
+    .personal-project:nth-last-child(odd) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .personal-project:nth-last-child(odd) .screens { order: 2; }
+    .personal-project:nth-last-child(1) .screens { padding: 0 0 8% 12%; }
     .personal-project:nth-last-child(1) .screen-mobile { right: auto; left: 0; width: 25%; }
   }
 

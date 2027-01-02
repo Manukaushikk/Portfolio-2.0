@@ -45,11 +45,24 @@ test.describe("content", () => {
 
   test("links to real demos and code, and says why client work has none", async ({ page }) => {
     await page.goto("/projects");
+    await expect(page.getByRole("link", { name: "Live site: Mkaushik Coffee House" })).toHaveAttribute("href", "https://mkaushik-coffee-house.vercel.app");
+    await expect(page.getByRole("link", { name: "Code: Mkaushik Coffee House on GitHub" })).toHaveAttribute("href", "https://github.com/Manukaushikk/mkaushik-coffee-house");
     await expect(page.getByRole("link", { name: "Live site: VeggieBites" })).toHaveAttribute("href", "https://recipe-finder-dun-nu.vercel.app/");
     await expect(page.getByRole("link", { name: "Code: VeggieBites on GitHub" })).toHaveAttribute("href", "https://github.com/Manukaushikk/Recipe-Finder");
     await expect(page.getByRole("link", { name: "Live site: Weather App" })).toHaveAttribute("href", "https://weather-app-tau-six-15.vercel.app/");
     await expect(page.getByRole("link", { name: "Code: Weather App on GitHub" })).toHaveAttribute("href", "https://github.com/Manukaushikk/Weather-App-2.0");
     await expect(page.getByText(/private client work/)).toBeVisible();
+  });
+
+  test("lists every project once and in order", async ({ page }) => {
+    await page.goto("/projects");
+    await expect(page.locator("#projects h3")).toHaveText([
+      "US Healthcare Claims & Dispute Resolution Platform",
+      "AI-Powered Healthcare Management Platform",
+      "Mkaushik Coffee House",
+      "VeggieBites",
+      "Weather App",
+    ]);
   });
 
   test("closes with direct contact links and no form", async ({ page }) => {
@@ -220,8 +233,13 @@ test.describe("themes", () => {
     await page.goto("/projects");
     const screen = page.getByRole("img", { name: /VeggieBites recipe list/ });
     await expect(screen).toHaveAttribute("src", /light/);
+    const coffeeHouse = page.getByRole("img", { name: /^Mkaushik Coffee House/ });
+    await expect(coffeeHouse).toHaveAttribute("src", /light/);
+    await expect(coffeeHouse).toHaveAccessibleName(/iced pearl coffee/);
     await page.getByTitle("Dark theme").click();
     await expect(screen).toHaveAttribute("src", /dark/);
+    await expect(coffeeHouse).toHaveAttribute("src", /dark/);
+    await expect(coffeeHouse).toHaveAccessibleName(/café de olla/);
   });
 });
 

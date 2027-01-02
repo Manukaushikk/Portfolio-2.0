@@ -6,13 +6,14 @@ import { ProjectDetails } from "./ProjectDetails";
 
 const external = { target: "_blank", rel: "noreferrer" } as const;
 
-/** Layered captures of the live app, shown in the same theme as this site. */
+/** Layered captures of the live app, matched to the theme of this site. */
 export function PersonalProjectItem({ project }: { project: PersonalProject }) {
   const { theme } = useThemePreference();
+  const { screenAlt } = project;
   return (
     <article className="personal-project">
       <div className="screens">
-        <img src={project.screens.desktop[theme]} alt={project.screenAlt} width={1440} height={900} loading="lazy" decoding="async" className="screen-desktop" />
+        <img src={project.screens.desktop[theme]} alt={typeof screenAlt === "string" ? screenAlt : screenAlt[theme]} width={1440} height={900} loading="lazy" decoding="async" className="screen-desktop" />
         <img src={project.screens.mobile[theme]} alt="" data-depth="36" width={585} height={1170} loading="lazy" decoding="async" className="screen-mobile" />
       </div>
       <div className="personal-project-copy" data-reveal>
