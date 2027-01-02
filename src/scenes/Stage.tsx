@@ -1,6 +1,6 @@
 import { useCallback } from "react";
+import { clsx } from "clsx";
 import { useThemePreference } from "@/hooks/useThemePreference";
-import { cn } from "@/lib/utils";
 import type { StageId } from "./formations";
 import { useScene } from "./sceneContext";
 
@@ -25,7 +25,7 @@ export function Stage({ id, className }: { id: StageId; className?: string }) {
   // The hero still fades into the live scene. The others are only worth downloading when there is no live scene.
   const showsStill = isHero || !isLive;
   return (
-    <div ref={register} className={cn("stage", className)} data-stage={id} data-live={isLive} aria-hidden="true">
+    <div ref={register} className={clsx("stage", className)} data-stage={id} data-live={isLive} aria-hidden="true">
       {showsStill && <img src={stillFor(`${id}-${theme}`)} alt="" loading={isHero ? "eager" : "lazy"} fetchPriority={isHero ? "high" : "auto"} decoding="async" />}
     </div>
   );

@@ -1,6 +1,6 @@
 import type { MouseEventHandler, ReactNode } from "react";
+import { clsx } from "clsx";
 import { Link } from "react-router-dom";
-import { cn } from "@/lib/utils";
 
 /** primary: the one main action in a view. secondary: outlined. tertiary: text only. */
 export type ButtonVariant = "primary" | "secondary" | "tertiary";
@@ -25,7 +25,7 @@ export interface ButtonProps {
 export function Button({ label, children, variant = "primary", iconOnly = false, icon, href, download, ...props }: ButtonProps) {
   const shared = {
     ...props,
-    className: cn("btn", `btn-${variant}`, iconOnly && "btn-icon"),
+    className: clsx("btn", `btn-${variant}`, iconOnly && "btn-icon"),
     ...((iconOnly || children) && { "aria-label": label }),
   };
   const content = <>{icon}{!iconOnly && <span>{children ?? label}</span>}</>;
